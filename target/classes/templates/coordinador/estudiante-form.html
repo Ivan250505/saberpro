@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Estudiante - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            background-image: url('/images/coor.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-light);
+        }
+
+        /* Header */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section {
+            flex-shrink: 0;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* User Section */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-badge i {
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn i {
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: var(--color-dark);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--color-light);
+        }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--color-light-green);
+        }
+
+        .section-title i {
+            font-size: 1.4rem;
+        }
+
+        /* Form Groups */
+        .form-group-custom {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--color-dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i {
+            color: var(--color-primary);
+            font-size: 1rem;
+        }
+
+        .required-mark {
+            color: var(--color-danger);
+            margin-left: 0.25rem;
+        }
+
+        .form-control,
+        .form-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 0.2rem rgba(164, 198, 57, 0.25);
+        }
+
+        .form-control:read-only {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        /* Checkbox Custom */
+        .checkbox-wrapper {
+            background: var(--color-light-green);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: 2rem;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .form-check-input {
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid var(--color-primary);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .form-check-label {
+            font-weight: 500;
+            color: var(--color-dark);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        /* Buttons */
+        .btn-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--color-light);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--color-success) 0%, #1e7e34 100%);
+            color: white;
+            border: none;
+            padding: 0.875rem 2.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+            font-size: 1rem;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: var(--color-gray);
+            color: white;
+            border: none;
+            padding: 0.875rem 2.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+            transform: translateY(-3px);
+            color: white;
+        }
+
+        /* Alert */
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: none;
+            border-left: 4px solid var(--color-danger);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav-menu {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .nav-link {
+                font-size: 0.85rem;
+                padding: 0.5rem 0.8rem;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .logo-section h3 {
+                font-size: 1.2rem;
+            }
+
+            .form-card {
+                padding: 1.5rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .btn-actions {
+                flex-direction: column;
+            }
+
+            .btn-submit, 
+            .btn-cancel {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <!-- Logo/Título -->
+            <div class="logo-section">
+                <h3><i class="bi bi-mortarboard-fill"></i> UTS - SABER PRO</h3>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="nav-menu">
+                <a class="nav-link" href="/coordinador/dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a class="nav-link active" href="/coordinador/estudiantes">
+                    <i class="bi bi-people"></i> Estudiantes
+                </a>
+               
+                <a class="nav-link" href="/coordinador/informes/general">
+                    <i class="bi bi-bar-chart"></i> Informe General
+                </a>
+                <a class="nav-link" href="/coordinador/informes/beneficios">
+                    <i class="bi bi-gift"></i> Informe Beneficios
+                </a>
+            </nav>
+
+            <!-- User Section -->
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Coordinador</span>
+                </div>
+                <a class="logout-btn" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="page-title">
+            <i class="bi bi-person-plus-fill"></i>
+            <span th:text="${estudiante.numDocumento != null ? 'Editar Estudiante' : 'Nuevo Estudiante'}">Nuevo Estudiante</span>
+        </h2>
+
+        <div th:if="${error}" class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error</span>
+        </div>
+
+        <div class="form-card" th:if="${estudiante.numDocumento == null}">
+    <form th:action="@{/coordinador/estudiantes/crear}" 
+          method="post" 
+          th:object="${estudiante}"
+          onsubmit="return validarFormulario(event, false)">
+        
+        <!-- Sección: Información de Identificación -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-card-text"></i>
+                Información de Identificación
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="numDocumento" class="form-label">
+                            <i class="bi bi-hash"></i>
+                            Número de Documento
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="numDocumento"
+                               th:field="*{numDocumento}"
+                               placeholder="Ingrese el número de documento"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="tipoDocumento" class="form-label">
+                            <i class="bi bi-credit-card-2-front"></i>
+                            Tipo de Documento
+                            <span class="required-mark">*</span>
+                        </label>
+                        <select class="form-select" id="tipoDocumento" th:field="*{tipoDocumento}" required>
+                            <option value="">Seleccione tipo de documento</option>
+                            <option value="CC">Cédula de Ciudadanía</option>
+                            <option value="CE">Cédula de Extranjería</option>
+                            <option value="TI">Tarjeta de Identidad</option>
+                            <option value="PAS">Pasaporte</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección: Información Personal -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-person"></i>
+                Información Personal
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="primerNombre" class="form-label">
+                            <i class="bi bi-person-badge"></i>
+                            Primer Nombre
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="primerNombre"
+                               th:field="*{primerNombre}"
+                               placeholder="Ingrese el primer nombre"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="segundoNombre" class="form-label">
+                            <i class="bi bi-person-badge"></i>
+                            Segundo Nombre
+                        </label>
+                        <input type="text" class="form-control" id="segundoNombre"
+                               th:field="*{segundoNombre}"
+                               placeholder="Ingrese el segundo nombre (opcional)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="primerApellido" class="form-label">
+                            <i class="bi bi-person-vcard"></i>
+                            Primer Apellido
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="primerApellido"
+                               th:field="*{primerApellido}"
+                               placeholder="Ingrese el primer apellido"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="segundoApellido" class="form-label">
+                            <i class="bi bi-person-vcard"></i>
+                            Segundo Apellido
+                        </label>
+                        <input type="text" class="form-control" id="segundoApellido"
+                               th:field="*{segundoApellido}"
+                               placeholder="Ingrese el segundo apellido (opcional)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección: Información de Contacto -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-telephone"></i>
+                Información de Contacto
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="correoElectronico" class="form-label">
+                            <i class="bi bi-envelope"></i>
+                            Correo Electrónico
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="correoElectronico"
+                               th:field="*{correoElectronico}"
+                               placeholder="estudiante@correo.uts.edu.co"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="numTelefono" class="form-label">
+                            <i class="bi bi-phone"></i>
+                            Número Telefónico
+                        </label>
+                        <input type="tel" class="form-control" id="numTelefono"
+                               th:field="*{numTelefono}"
+                               placeholder="3201234567">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección: Información Académica -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-book"></i>
+                Información Académica
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="numRegistroIcfes" class="form-label">
+                            <i class="bi bi-bookmark-star"></i>
+                            Número de Registro ICFES
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="numRegistroIcfes"
+                               th:field="*{numRegistroIcfes}"
+                               placeholder="REG2025XXX"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="programaAcademico" class="form-label">
+                            <i class="bi bi-mortarboard"></i>
+                            Programa Académico
+                        </label>
+                        <input type="text" class="form-control" id="programaAcademico"
+                               th:field="*{programaAcademico}"
+                               placeholder="Ingeniería de Sistemas">
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkbox-wrapper">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="propuestaTgAprobada"
+                           th:field="*{propuestaTgAprobada}">
+                    <label class="form-check-label" for="propuestaTgAprobada">
+                        <i class="bi bi-check-circle-fill" style="color: var(--color-primary); margin-right: 0.5rem;"></i>
+                        Propuesta de Trabajo de Grado Aprobada
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-actions">
+            <button type="submit" class="btn-submit">
+                <i class="bi bi-save"></i>
+                Crear Estudiante
+            </button>
+            <a href="/coordinador/estudiantes" class="btn-cancel">
+                <i class="bi bi-x-circle"></i>
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Formulario para EDITAR estudiante existente -->
+<div class="form-card" th:if="${estudiante.numDocumento != null}">
+    <form th:action="@{/coordinador/estudiantes/actualizar/{doc}(doc=${estudiante.numDocumento})}" 
+          method="post" 
+          th:object="${estudiante}"
+          onsubmit="return validarFormulario(event, true)">
+        
+        <!-- Sección: Información de Identificación -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-card-text"></i>
+                Información de Identificación
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="numDocumentoEdit" class="form-label">
+                            <i class="bi bi-hash"></i>
+                            Número de Documento
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="numDocumentoEdit"
+                               th:field="*{numDocumento}"
+                               readonly
+                               style="background-color: #f0f0f0; cursor: not-allowed;">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            El número de documento no se puede modificar
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="tipoDocumentoEdit" class="form-label">
+                            <i class="bi bi-credit-card-2-front"></i>
+                            Tipo de Documento
+                            <span class="required-mark">*</span>
+                        </label>
+                        <select class="form-select" id="tipoDocumentoEdit" th:field="*{tipoDocumento}" required>
+                            <option value="">Seleccione tipo de documento</option>
+                            <option value="CC">Cédula de Ciudadanía</option>
+                            <option value="CE">Cédula de Extranjería</option>
+                            <option value="TI">Tarjeta de Identidad</option>
+                            <option value="PAS">Pasaporte</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección: Información Personal -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-person"></i>
+                Información Personal
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="primerNombreEdit" class="form-label">
+                            <i class="bi bi-person-badge"></i>
+                            Primer Nombre
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="primerNombreEdit"
+                               th:field="*{primerNombre}"
+                               placeholder="Ingrese el primer nombre"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="segundoNombreEdit" class="form-label">
+                            <i class="bi bi-person-badge"></i>
+                            Segundo Nombre
+                        </label>
+                        <input type="text" class="form-control" id="segundoNombreEdit"
+                               th:field="*{segundoNombre}"
+                               placeholder="Ingrese el segundo nombre (opcional)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="primerApellidoEdit" class="form-label">
+                            <i class="bi bi-person-vcard"></i>
+                            Primer Apellido
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="primerApellidoEdit"
+                               th:field="*{primerApellido}"
+                               placeholder="Ingrese el primer apellido"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="segundoApellidoEdit" class="form-label">
+                            <i class="bi bi-person-vcard"></i>
+                            Segundo Apellido
+                        </label>
+                        <input type="text" class="form-control" id="segundoApellidoEdit"
+                               th:field="*{segundoApellido}"
+                               placeholder="Ingrese el segundo apellido (opcional)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección: Información de Contacto -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-telephone"></i>
+                Información de Contacto
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="correoElectronicoEdit" class="form-label">
+                            <i class="bi bi-envelope"></i>
+                            Correo Electrónico
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="correoElectronicoEdit"
+                               th:field="*{correoElectronico}"
+                               placeholder="estudiante@correo.uts.edu.co"
+                               required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="numTelefonoEdit" class="form-label">
+                            <i class="bi bi-phone"></i>
+                            Número Telefónico
+                        </label>
+                        <input type="tel" class="form-control" id="numTelefonoEdit"
+                               th:field="*{numTelefono}"
+                               placeholder="3201234567">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección: Información Académica -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="bi bi-book"></i>
+                Información Académica
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="numRegistroIcfesEdit" class="form-label">
+                            <i class="bi bi-bookmark-star"></i>
+                            Número de Registro ICFES
+                            <span class="required-mark">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="numRegistroIcfesEdit"
+                               th:field="*{numRegistroIcfes}"
+                               readonly
+                               style="background-color: #f0f0f0; cursor: not-allowed;">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            El registro ICFES no se puede modificar
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label for="programaAcademicoEdit" class="form-label">
+                            <i class="bi bi-mortarboard"></i>
+                            Programa Académico
+                        </label>
+                        <input type="text" class="form-control" id="programaAcademicoEdit"
+                               th:field="*{programaAcademico}"
+                               placeholder="Ingeniería de Sistemas">
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkbox-wrapper">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="propuestaTgAprobadaEdit"
+                           th:field="*{propuestaTgAprobada}">
+                    <label class="form-check-label" for="propuestaTgAprobadaEdit">
+                        <i class="bi bi-check-circle-fill" style="color: var(--color-primary); margin-right: 0.5rem;"></i>
+                        Propuesta de Trabajo de Grado Aprobada
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-actions">
+            <button type="submit" class="btn-submit">
+                <i class="bi bi-pencil-square"></i>
+                Actualizar Estudiante
+            </button>
+            <a href="/coordinador/estudiantes" class="btn-cancel">
+                <i class="bi bi-x-circle"></i>
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+    </main>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function validarFormulario(event, esEdicion) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const correo = esEdicion ? 
+        document.getElementById('correoElectronicoEdit').value : 
+        document.getElementById('correoElectronico').value;
+    const numDocumento = esEdicion ? 
+        document.getElementById('numDocumentoEdit').value : 
+        document.getElementById('numDocumento').value;
+    
+    // Validar formato de correo UTS
+    if (!correo.endsWith('@correo.uts.edu.co') && !correo.endsWith('@uts.edu.co')) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Correo inválido',
+            text: 'El correo debe ser institucional de la UTS (@correo.uts.edu.co o @uts.edu.co)',
+            confirmButtonColor: '#2563eb'
+        });
+        return false;
+    }
+    
+    // Confirmar acción
+    const titulo = esEdicion ? '¿Actualizar estudiante?' : '¿Crear nuevo estudiante?';
+    const texto = esEdicion ? 
+        'Se actualizará la información del estudiante' : 
+        'Se creará un nuevo estudiante en el sistema';
+    
+    Swal.fire({
+        title: titulo,
+        text: texto,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: esEdicion ? 'Sí, actualizar' : 'Sí, crear',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
+    
+    return false;
+}
+
+// Mostrar mensajes de error si existen
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('error') === 'email') {
+    Swal.fire({
+        icon: 'error',
+        title: 'Correo duplicado',
+        text: 'Ya existe un estudiante registrado con este correo electrónico',
+        confirmButtonColor: '#2563eb'
+    });
+} else if (urlParams.get('error') === 'documento') {
+    Swal.fire({
+        icon: 'error',
+        title: 'Documento duplicado',
+        text: 'Ya existe un estudiante registrado con este número de documento',
+        confirmButtonColor: '#2563eb'
+    });
+} else if (urlParams.get('error') === 'icfes') {
+    Swal.fire({
+        icon: 'error',
+        title: 'Registro ICFES duplicado',
+        text: 'Ya existe un estudiante registrado con este número de registro ICFES',
+        confirmButtonColor: '#2563eb'
+    });
+}
+</script>
+</body>
+</html>

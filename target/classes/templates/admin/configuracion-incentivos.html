@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración Incentivos - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* Definición de Colores UTS basados en la imagen */
+        :root {
+            --uts-green: #6d9e1f; /* Verde dominante de la Navbar */
+            --uts-light-green: #a4c639; /* Verde claro */
+            --uts-dark: #2d5016; /* Verde muy oscuro para textos */
+            --card-border: #e8f5d0; /* Borde sutil */
+            --active-bg: rgba(255, 255, 255, 0.1);
+            --bg-page: #f0f2f5; /* Fondo general sutil */
+            --text-dark: #333;
+        }
+
+        /* Estilos de Fondo y Base */
+         body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            background-image: url('/images/admin2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            }
+
+        /* Navbar Superior (Diseño de la imagen) */
+        .navbar-custom {
+            background-color: var(--uts-green); /* Verde de la Navbar */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 0.5rem 1rem;
+        }
+
+        .navbar-custom .nav-link {
+            color: white;
+            padding: 0.5rem 1rem;
+            margin: 0 0.2rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+
+        .navbar-custom .nav-link:hover, 
+        .navbar-custom .nav-link.active {
+            background-color: var(--active-bg);
+            color: white;
+        }
+
+        /* Branding UTS */
+        .brand-uts {
+            background-color: white;
+            color: var(--uts-light-green);
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+            font-weight: 800;
+            margin-right: 0.5rem;
+        }
+
+        /* Contenedor Principal Flotante (Simulando la tarjeta central) */
+        .main-container {
+            padding: 20px;
+            margin-top: 40px; /* Espacio debajo de la Navbar */
+            margin-bottom: 40px;
+            max-width: 90%; /* Ancho general, ajusta según sea necesario */
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-height: 70vh;
+        }
+        
+        /* Título Principal */
+        .main-container h2 {
+            color: var(--uts-dark);
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+
+        /* Estilo del botón "Nuevo Coordinador" de la imagen */
+        .btn-success-uts {
+            background-color: var(--uts-light-green);
+            border-color: var(--uts-light-green);
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            transition: all 0.3s;
+        }
+        .btn-success-uts:hover {
+            background-color: var(--uts-green);
+            border-color: var(--uts-green);
+        }
+
+        /* Tarjeta de la Tabla (Similar a la estructura de la imagen) */
+        .card-table {
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: none; /* Eliminar sombra extra */
+        }
+        
+        /* Estilos de la Tabla */
+        .table-custom th {
+            background-color: #f8f9fa; /* Fondo claro para encabezados */
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        
+        .table-custom tbody tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Badges de Estado */
+        .badge.bg-success {
+            background-color: var(--uts-green) !important;
+            color: white !important;
+        }
+        .badge.bg-danger {
+            background-color: #dc3545 !important;
+        }
+        .badge.bg-warning {
+             background-color: #ffc107 !important;
+             color: var(--text-dark) !important;
+        }
+
+        /* Botones de Acción de Tabla */
+        .btn-table-edit {
+            color: #0dcaf0; /* Color azul de la imagen de referencia */
+            font-size: 1.2rem;
+        }
+        .btn-table-delete {
+            color: #dc3545; /* Color rojo de la imagen de referencia */
+            font-size: 1.2rem;
+            border: none;
+            background: none;
+        }
+        
+        /* Botones de Administrador y Cerrar Sesión (Esquina Superior Derecha) */
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .badge-admin {
+            background-color: white;
+            color: var(--uts-green);
+            font-weight: 600;
+            padding: 0.5em 1em;
+            margin-right: 1rem;
+        }
+        .btn-logout-uts {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand navbar-custom sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" th:href="@{/admin/dashboard}">
+                <span class="brand-uts">UTS</span> Sistema SABER PRO
+            </a>
+
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/coordinadores}">Coordinadores</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/admin/configuracion-incentivos}">Configurar Incentivos</a>
+                </li>
+            </ul>
+
+            <div class="user-info">
+                <span class="badge badge-admin">
+                    <i class="bi bi-person-circle"></i> Administrador
+                </span>
+                <a class="btn btn-logout-uts" th:href="@{/logout}">
+                    <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <h2><i class="bi bi-gear"></i> Configuración de Incentivos (Acuerdo 01-009)</h2>
+
+        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> Configuración creada exitosamente
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${param.updated}" class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle"></i> Configuración actualizada exitosamente
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${param.deleted}" class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="bi bi-trash"></i> Configuración eliminada exitosamente
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <button class="btn btn-success-uts mb-4" data-bs-toggle="modal" data-bs-target="#nuevaConfigModal">
+            <i class="bi bi-plus-circle"></i> Nueva Configuración
+        </button>
+
+        <div class="card card-table">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom m-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Rango de Puntaje</th>
+                                <th>Nota Asignada</th>
+                                <th>Beca Derechos (%)</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="config : ${configuraciones}">
+                                <td th:text="${config.idConfiguracion}">1</td>
+                                <td>
+                                    <span th:text="${config.puntajeMinimo}">180</span> -
+                                    <span th:text="${config.puntajeMaximo}">210</span> pts
+                                </td>
+                                <td th:text="${config.notaAsignada}">4.5</td>
+                                <td>
+                                    <span th:text="${config.porcentajeBecaDerechos}">0</span>%
+                                    <span th:if="${config.porcentajeBecaDerechos == 0}" class="badge bg-secondary">Sin Beca</span>
+                                    <span th:if="${config.porcentajeBecaDerechos == 50}" class="badge bg-warning">Media Beca</span>
+                                    <span th:if="${config.porcentajeBecaDerechos == 100}" class="badge bg-success">Beca Total</span>
+                                </td>
+                                <td th:text="${config.descripcion}">Descripción</td>
+                                <td>
+                                    <span th:if="${config.activo}" class="badge bg-success">Activo</span>
+                                    <span th:unless="${config.activo}" class="badge bg-danger">Inactivo</span>
+                                </td>
+                                <td>
+                                      <form th:action="@{/admin/configuracion-incentivos/eliminar/{id}(id=${config.idConfiguracion})}"
+                                              method="post" style="display: inline;"
+                                              onsubmit="return confirm('¿Está seguro de eliminar esta configuración?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(configuraciones)}">
+                                <td colspan="7" class="text-center text-muted py-4">No hay configuraciones registradas</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="nuevaConfigModal" tabindex="-1" aria-labelledby="nuevaConfigModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: var(--uts-green); color: white;">
+                    <h5 class="modal-title" id="nuevaConfigModalLabel"><i class="bi bi-plus-circle"></i> Nueva Configuración de Incentivo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                </div>
+                <form th:action="@{/admin/configuracion-incentivos/crear}" method="post">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="puntajeMinimo" class="form-label">Puntaje Mínimo</label>
+                                <input type="number" class="form-control" id="puntajeMinimo" name="puntajeMinimo"
+                                       min="0" max="300" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="puntajeMaximo" class="form-label">Puntaje Máximo</label>
+                                <input type="number" class="form-control" id="puntajeMaximo" name="puntajeMaximo"
+                                       min="0" max="300" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="notaAsignada" class="form-label">Nota Asignada</label>
+                                <input type="number" step="0.1" class="form-control" id="notaAsignada" name="notaAsignada"
+                                       min="0" max="5" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="porcentajeBecaDerechos" class="form-label">Beca Derechos (%)</label>
+                                <select class="form-select" id="porcentajeBecaDerechos" name="porcentajeBecaDerechos" required>
+                                    <option value="0">0% - Sin Beca</option>
+                                    <option value="50">50% - Media Beca</option>
+                                    <option value="100">100% - Beca Total</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="descripcion" name="descripcion" rows="2" required></textarea>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                            <label class="form-check-label" for="activo">Configuración Activa</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success-uts">Crear Configuración</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

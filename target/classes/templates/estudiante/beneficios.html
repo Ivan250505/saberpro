@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Beneficios - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-dark: #2d5016;
+            --color-success: #28a745;
+            --color-warning: #ffc107;
+            --color-danger: #dc3545;
+            --color-info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('/images/estudiante.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-section .badge {
+            background: rgba(255,255,255,0.3);
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex-grow: 1;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .page-header h2 {
+            color: var(--color-dark);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* Status Banner */
+        .status-banner {
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .status-banner.success {
+            background: linear-gradient(135deg, var(--color-success) 0%, #20c997 100%);
+            color: white;
+        }
+
+        .status-banner.danger {
+            background: linear-gradient(135deg, var(--color-danger) 0%, #c82333 100%);
+            color: white;
+        }
+
+        .status-banner h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-banner p {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        /* Score Card */
+        .score-summary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(164, 198, 57, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .score-summary h5 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .score-summary .score-value {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        /* Benefits Table */
+        .benefits-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .benefits-section h4 {
+            color: var(--color-dark);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .benefits-table {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .benefits-table thead {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+        }
+
+        .benefits-table thead th {
+            padding: 1rem;
+            font-weight: 600;
+            border: none;
+            text-align: center;
+        }
+
+        .benefits-table thead th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        .benefits-table thead th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        .benefits-table tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .benefits-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .benefit-icon {
+            font-size: 2rem;
+        }
+
+        .benefit-name {
+            font-weight: 600;
+            color: var(--color-dark);
+            text-align: left;
+        }
+
+        .benefit-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .benefit-value.success {
+            color: var(--color-success);
+        }
+
+        .benefit-value.warning {
+            color: var(--color-warning);
+        }
+
+        .benefit-value.muted {
+            color: #6c757d;
+        }
+
+        .benefit-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .benefit-status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .benefit-status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Discover Button */
+        .btn-discover {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(164, 198, 57, 0.3);
+        }
+
+        .btn-discover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(164, 198, 57, 0.4);
+        }
+
+        /* Info Card */
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-card-header {
+            background: linear-gradient(135deg, var(--color-info) 0%, #138496 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            margin: -2rem -2rem 1.5rem -2rem;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .info-card-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card ul li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .info-card ul li i {
+            color: var(--color-primary);
+            margin-right: 0.5rem;
+        }
+
+        /* Alert Box */
+        .alert-custom {
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .alert-custom.warning {
+            background: #fff3cd;
+            border-left: 4px solid var(--color-warning);
+        }
+
+        .alert-custom.danger {
+            background: #f8d7da;
+            border-left: 4px solid var(--color-danger);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--color-dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+
+        /* SweetAlert Custom */
+        .swal2-popup {
+            border-radius: 15px !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .benefits-table {
+                font-size: 0.9rem;
+            }
+
+            .benefit-icon {
+                font-size: 1.5rem;
+            }
+
+            .benefit-value {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h3>
+                    <i class="bi bi-mortarboard-fill"></i> 
+                    Portal Estudiante
+                    <span class="badge">UTS</span>
+                </h3>
+            </div>
+
+            <nav class="nav-menu">
+                <a class="nav-link" href="/estudiante/dashboard">
+                    <i class="bi bi-house-door-fill"></i> Inicio
+                </a>
+                <a class="nav-link" href="/estudiante/resultados">
+                    <i class="bi bi-clipboard-data"></i> Mis Resultados
+                </a>
+                <a class="nav-link active" href="/estudiante/beneficios">
+                    <i class="bi bi-gift-fill"></i> Mis Beneficios
+                </a>
+            </nav>
+
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span th:text="${usuario.correoElectronico}">estudiante@correo.uts.edu.co</span>
+                </div>
+                <a class="logout-btn" href="/logout">
+                    <i class="bi bi-box-arrow-left"></i> Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2><i class="bi bi-gift"></i> Mis Beneficios e Incentivos</h2>
+            <p class="mb-0">
+                <i class="bi bi-person-circle"></i> <strong>Estudiante:</strong> <span th:text="${estudiante.nombreCompleto}">Nombre Completo</span>
+                <span class="ms-3"><i class="bi bi-book"></i> <strong>Programa:</strong> <span th:text="${estudiante.programaAcademico}">Ingeniería de Sistemas</span></span>
+            </p>
+        </div>
+
+        <!-- Contenido con Beneficios -->
+        <div th:if="${incentivo != null}">
+            <!-- Status Banner -->
+            <div class="status-banner" th:classappend="${incentivo.puedeGraduarse ? 'success' : 'danger'}">
+                <div th:if="${incentivo.puedeGraduarse}">
+                    <h3><i class="bi bi-check-circle-fill"></i> Estado de Graduación: APROBADO</h3>
+                    <p>Cumples con todos los requisitos mínimos para graduarte</p>
+                </div>
+                <div th:unless="${incentivo.puedeGraduarse}">
+                    <h3><i class="bi bi-exclamation-triangle-fill"></i> Estado de Graduación: NO APROBADO</h3>
+                    <p th:text="${incentivo.motivoRestriccion}">No cumples con el requisito mínimo</p>
+                </div>
+            </div>
+
+            <!-- Score Card -->
+            <div class="score-summary" th:if="${resultado != null}">
+                <h5>Tu Puntaje Global</h5>
+                <div class="score-value" th:text="${resultado.puntajeGlobal}">255</div>
+                <div th:text="${resultado.nivelGlobal}">Nivel 4</div>
+            </div>
+
+            <!-- Benefits Table Section -->
+            <div class="benefits-section" th:if="${incentivo.puedeGraduarse}">
+                <h4><i class="bi bi-list-check"></i> Resumen de Beneficios Otorgados</h4>
+                <div class="table-responsive">
+                    <table class="benefits-table table">
+                        <thead>
+                            <tr>
+                                <th>Ícono</th>
+                                <th>Beneficio</th>
+                                <th>Valor</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Exoneración Seminario -->
+                            <tr>
+                                <td>
+                                    <i class="bi bi-award-fill benefit-icon" th:style="${incentivo.exoneradoSeminario ? 'color: #28a745;' : 'color: #6c757d;'}"></i>
+                                </td>
+                                <td class="benefit-name">
+                                    <div>Exoneración de Seminario IV</div>
+                                    <small class="text-muted">Trabajo de Grado</small>
+                                </td>
+                                <td>
+                                    <div class="benefit-value" th:classappend="${incentivo.exoneradoSeminario ? 'success' : 'muted'}">
+                                        <span th:if="${incentivo.exoneradoSeminario}" th:text="${incentivo.notaSeminarioAsignada}">5.0</span>
+                                        <span th:unless="${incentivo.exoneradoSeminario}">N/A</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="benefit-status" th:classappend="${incentivo.exoneradoSeminario ? 'active' : 'inactive'}">
+                                        <i th:class="${incentivo.exoneradoSeminario ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill'}"></i>
+                                        <span th:text="${incentivo.exoneradoSeminario ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <!-- Beca Derechos de Grado -->
+                            <tr>
+                                <td>
+                                    <i class="bi bi-trophy-fill benefit-icon" 
+                                       th:style="${incentivo.porcentajeBecaDerechos == 100 ? 'color: #28a745;' : 
+                                                   incentivo.porcentajeBecaDerechos == 50 ? 'color: #ffc107;' : 'color: #6c757d;'}"></i>
+                                </td>
+                                <td class="benefit-name">
+                                    <div>Beca de Derechos de Grado</div>
+                                    <small class="text-muted">Descuento en graduación</small>
+                                </td>
+                                <td>
+                                    <div class="benefit-value" 
+                                         th:classappend="${incentivo.porcentajeBecaDerechos == 100 ? 'success' : 
+                                                          incentivo.porcentajeBecaDerechos == 50 ? 'warning' : 'muted'}">
+                                        <span th:text="${incentivo.porcentajeBecaDerechos + '%'}">100%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="benefit-status" th:classappend="${incentivo.porcentajeBecaDerechos > 0 ? 'active' : 'inactive'}">
+                                        <i th:class="${incentivo.porcentajeBecaDerechos > 0 ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill'}"></i>
+                                        <span th:text="${incentivo.porcentajeBecaDerechos > 0 ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <!-- Vigencia -->
+                            <tr th:if="${incentivo.vigenciaHasta != null}">
+                                <td>
+                                    <i class="bi bi-calendar-check-fill benefit-icon" style="color: #17a2b8;"></i>
+                                </td>
+                                <td class="benefit-name">
+                                    <div>Vigencia de Beneficios</div>
+                                    <small class="text-muted">Fecha límite</small>
+                                </td>
+                                <td colspan="2">
+                                    <div class="benefit-value" style="color: #17a2b8;" th:text="${#temporals.format(incentivo.vigenciaHasta, 'dd/MM/yyyy')}">31/12/2025</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Discover Button -->
+                <div class="text-center mt-4">
+                    <button class="btn-discover" onclick="mostrarDetallesBeneficios()">
+                        <i class="bi bi-stars"></i>
+                        Descubrir Detalles Completos
+                    </button>
+                </div>
+            </div>
+
+            <!-- No Puede Graduarse Alert -->
+            <div th:unless="${incentivo.puedeGraduarse}" class="alert-custom danger">
+                <h4><i class="bi bi-exclamation-triangle-fill"></i> Atención Importante</h4>
+                <p><strong>Motivo:</strong> <span th:text="${incentivo.motivoRestriccion}">Puntaje inferior al mínimo requerido</span></p>
+                <hr>
+                <p class="mb-0">
+                    <i class="bi bi-info-circle"></i> Por favor, contacta con la coordinación académica para conocer las opciones disponibles.
+                </p>
+            </div>
+
+            <!-- Info Card -->
+            <div class="info-card">
+                <div class="info-card-header">
+                    <h5><i class="bi bi-info-circle-fill"></i> Información del Sistema de Incentivos</h5>
+                </div>
+                <ul>
+                    <li><i class="bi bi-check-circle"></i> Estos beneficios se otorgan según el <strong>Acuerdo No. 01-009</strong> de la UTS</li>
+                    <li><i class="bi bi-check-circle"></i> Los beneficios fueron calculados automáticamente según tu puntaje global</li>
+                    <li><i class="bi bi-check-circle"></i> Para hacer efectivos estos beneficios, debes cumplir con todos los demás requisitos académicos</li>
+                    <li><i class="bi bi-check-circle"></i> Si tienes dudas, contacta a la Coordinación Académica</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sin Incentivos -->
+        <div th:if="${incentivo == null}" class="alert-custom warning">
+            <h4><i class="bi bi-exclamation-triangle"></i> Sin Beneficios Calculados</h4>
+            <p>Aún no se han calculado tus beneficios. Esto puede deberse a que:</p>
+            <ul>
+                <li>No se han cargado tus resultados de SABER PRO</li>
+                <li>Los resultados están siendo procesados</li>
+            </ul>
+            <p class="mb-0">Por favor contacta con la coordinación para más información.</p>
+        </div>
+
+        <!-- Back Button -->
+        <div class="text-center mt-4">
+            <a href="/estudiante/dashboard" class="btn btn-secondary btn-lg">
+                <i class="bi bi-house"></i> Volver al Inicio
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="mb-0">© 2025 Universidad de Tecnología y Sistemas - Sistema SABER PRO</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script th:inline="javascript">
+        function mostrarDetallesBeneficios() {
+            /*<![CDATA[*/
+            const exonerado = /*[[${incentivo?.exoneradoSeminario}]]*/ false;
+            const notaSeminario = /*[[${incentivo?.notaSeminarioAsignada}]]*/ 0;
+            const porcentajeBeca = /*[[${incentivo?.porcentajeBecaDerechos}]]*/ 0;
+            const vigencia = /*[[${incentivo?.vigenciaHasta != null ? #temporals.format(incentivo.vigenciaHasta, 'dd/MM/yyyy') : ''}]]*/ '';
+            /*]]>*/
+
+            let htmlContent = '<div style="text-align: left;">';
+
+            // Exoneración de Seminario
+            htmlContent += '<div style="margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">';
+            htmlContent += '<h5 style="color: #2d5016; margin-bottom: 0.5rem;"><i class="bi bi-award-fill" style="color: ' + (exonerado ? '#28a745' : '#6c757d') + ';"></i> Exoneración de Seminario IV</h5>';
+            if (exonerado) {
+                htmlContent += '<p style="margin: 0;"><strong style="color: #28a745;">✓ BENEFICIO ACTIVO</strong></p>';
+                htmlContent += '<p style="margin: 0.5rem 0 0 0;">Has sido exonerado del Seminario IV (Trabajo de Grado). Se te asignará una nota de <strong>' + notaSeminario + '</strong> en esta materia.</p>';
+            } else {
+                htmlContent += '<p style="margin: 0; color: #6c757d;">✗ No cumples con los requisitos para este beneficio</p>';
+            }
+            htmlContent += '</div>';
+
+            // Beca de Derechos
+            htmlContent += '<div style="margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">';
+            htmlContent += '<h5 style="color: #2d5016; margin-bottom: 0.5rem;"><i class="bi bi-trophy-fill" style="color: ' + 
+                           (porcentajeBeca === 100 ? '#28a745' : porcentajeBeca === 50 ? '#ffc107' : '#6c757d') + 
+                           ';"></i> Beca de Derechos de Grado</h5>';
+            
+            if (porcentajeBeca === 100) {
+                htmlContent += '<p style="margin: 0;"><strong style="color: #28a745; font-size: 1.2rem;">✓ BECA TOTAL - 100%</strong></p>';
+                htmlContent += '<p style="margin: 0.5rem 0 0 0;">¡Felicitaciones! Has obtenido una beca del 100% en los derechos de grado. No tendrás que pagar ningún valor por concepto de derechos de graduación.</p>';
+            } else if (porcentajeBeca === 50) {
+                htmlContent += '<p style="margin: 0;"><strong style="color: #ffc107; font-size: 1.2rem;">✓ MEDIA BECA - 50%</strong></p>';
+                htmlContent += '<p style="margin: 0.5rem 0 0 0;">Has obtenido una beca del 50% en los derechos de grado. Pagarás solo la mitad del valor por concepto de derechos de graduación.</p>';
+            } else {
+                htmlContent += '<p style="margin: 0; color: #6c757d;">✗ No obtuviste beca de derechos de grado en esta ocasión</p>';
+            }
+            htmlContent += '</div>';
+
+            // Vigencia
+            if (vigencia) {
+                htmlContent += '<div style="padding: 1rem; background: #e8f5d0; border-radius: 10px; border-left: 4px solid #a4c639;">';
+                htmlContent += '<p style="margin: 0;"><i class="bi bi-calendar-check"></i> <strong>Vigencia:</strong> Tus beneficios son válidos hasta el <strong>' + vigencia + '</strong></p>';
+                htmlContent += '</div>';
+            }
+
+            htmlContent += '</div>';
+
+            Swal.fire({
+                title: '<strong style="color: #2d5016;">🎓 Detalles de tus Beneficios</strong>',
+                html: htmlContent,
+                icon: 'info',
+                confirmButtonText: '<i class="bi bi-check-circle"></i> Entendido',
+                confirmButtonColor: '#a4c639',
+                width: '700px',
+                customClass: {
+                    popup: 'swal-benefits-popup'
+                }
+            });
+        }
+    </script>
+</body>
+</html>

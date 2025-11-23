@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+            :root {
+                --color-primary: #a4c639;
+                --color-primary-dark: #8fb32a;
+                --color-secondary: #6d9e1f;
+                --color-accent: #c8d96f;
+                --color-light-green: #e8f5d0;
+                --color-dark: #2d5016;
+                --color-gray: #6c757d;
+                --color-light: #f8f9fa;
+                --color-white: #ffffff;
+                --color-danger: #dc3545;
+                --color-success: #28a745;
+                --color-info: #007bff; /* Color Azul para Estudiante */
+            }
+        body {
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background-attachment: fixed;
+                    overflow-x: hidden;
+                    background-image: url('/images/coor.png');
+                    background-size: cover;
+                    background-position: center;
+                    background-repeat: no-repeat;
+                    min-height: 100vh;
+                    display: flex;
+                    flex-direction: column;
+                    background-color: var(--color-light);
+                }
+
+
+            /* ... (CSS para *, body, top-header, navigation, etc. sin cambios) ... */
+
+            /* Action Buttons */
+            .action-buttons {
+                display: flex;
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            /* CLASE BASE UNIFICADA (antes btn-action-large/btn-action) */
+            .btn-action-large, .btn-action {
+                /* Estilo base unificado para todos los botones */
+                display: inline-flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 1rem 1.75rem; /* Relleno consistente y generoso */
+                border-radius: 8px;
+                border: none;
+                font-weight: 500;
+                transition: all 0.3s;
+                text-decoration: none;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                cursor: pointer; /* Asegura que se vea como botón */
+            }
+
+            .btn-action-large:hover, .btn-action:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+            /* Search Container */
+            .search-container {
+                background: white;
+                padding: 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+
+            .search-container .input-group-text {
+                border: 1px solid #ced4da;
+                color: var(--color-primary);
+            }
+
+            .search-container .form-control:focus {
+                border-color: var(--color-primary);
+                box-shadow: 0 0 0 0.2rem rgba(164, 198, 57, 0.25);
+            }
+
+            .btn-action-large svg, .btn-action svg {
+                width: 24px; /* Tamaño de ícono consistente */
+                height: 24px;
+            }
+            
+            /* ESTILOS ESPECÍFICOS DE COLOR */
+            
+            /* 1. Nuevo Estudiante (Azul/Info) */
+            .btn-new-student {
+                background: var(--color-info); /* #007bff */
+                color: var(--color-white);
+            }
+
+            .btn-new-student:hover {
+                background: #0056b3;
+                color: var(--color-white);
+            }
+
+            /* 2. Cargar Nuevo Resultado (Verde Secundario) - ¡CORREGIDO/AÑADIDO! */
+            .btn-new-result {
+                background: var(--color-secondary); /* #6d9e1f */
+                color: var(--color-white);
+            }
+
+            .btn-new-result:hover {
+                background: var(--color-dark); /* #2d5016 */
+                color: var(--color-white);
+            }
+
+            /* 3. Cargar Excel (Verde Éxito) */
+            .btn-load-excel {
+                background: var(--color-success); /* #28a745 */
+                color: var(--color-white);
+            }
+
+            .btn-load-excel:hover {
+                background: #218838;
+                color: var(--color-white);
+            }
+
+            /* ... (El resto de tu CSS para Table Card, Modal, Responsive, etc. sin cambios) ... */
+            
+            @media (max-width: 768px) {
+                /* ... (media queries existentes) ... */
+
+                .action-buttons {
+                    flex-direction: column;
+                }
+
+                .btn-action-large, .btn-action { /* Aplicar el 100% de ancho a ambas clases */
+                    width: 100%;
+                    justify-content: center;
+                }
+            }
+            /* Header */
+                .top-header {
+                    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+                    color: white;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    padding: 1rem 2rem;
+                }
+
+                .header-content {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    max-width: 1400px;
+                    margin: 0 auto;
+                    gap: 2rem;
+                }
+
+                .logo-section {
+                    flex-shrink: 0;
+                }
+
+                .logo-section h3 {
+                    margin: 0;
+                    font-size: 1.5rem;
+                    font-weight: 700;
+                    white-space: nowrap;
+                }
+
+                /* Navigation Menu */
+                .nav-menu {
+                    flex-grow: 1;
+                    display: flex;
+                    gap: 0.5rem;
+                    justify-content: center;
+                }
+
+                .nav-link {
+                    color: rgba(255,255,255,0.9);
+                    padding: 0.7rem 1.2rem;
+                    border-radius: 8px;
+                    transition: all 0.3s;
+                    font-weight: 500;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    white-space: nowrap;
+                    font-size: 0.95rem;
+                }
+
+                .nav-link:hover {
+                    background: rgba(255,255,255,0.2);
+                    color: white;
+                }
+
+                .nav-link.active {
+                    background: rgba(255,255,255,0.3);
+                    color: white;
+                }
+
+                .nav-link i {
+                    margin-right: 0.5rem;
+                    font-size: 1.1rem;
+                }
+
+                /* User Section */
+                .user-section {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    flex-shrink: 0;
+                }
+
+                .user-badge {
+                    background: rgba(255,255,255,0.2);
+                    padding: 0.5rem 1rem;
+                    border-radius: 25px;
+                    backdrop-filter: blur(10px);
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
+
+                .user-badge i {
+                    font-size: 1.2rem;
+                }
+
+                .logout-btn {
+                    background: rgba(220, 53, 69, 0.9);
+                    color: white;
+                    padding: 0.6rem 1.2rem;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    transition: all 0.3s;
+                    font-weight: 500;
+                    border: none;
+                }
+
+                .logout-btn:hover {
+                    background: var(--color-danger);
+                    color: white;
+                    transform: translateY(-2px);
+                }
+
+                .logout-btn i {
+                    font-size: 1.1rem;
+                }
+
+                /* Main Content */
+                .main-content {
+                    padding: 3rem 2rem;
+                    max-width: 1400px;
+                    margin: 0 auto;
+                    flex-grow: 1;
+                    width: 100%;
+                }
+
+                .page-title {
+                    font-size: 2rem;
+                    color: #333;
+                    margin-bottom: 2rem;
+                    font-weight: 600;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                }
+
+                /* Action Buttons */
+                .action-buttons {
+                    display: flex;
+                    gap: 1rem;
+                    margin-bottom: 2rem;
+                }
+
+                .btn-action {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    padding: 0.875rem 1.5rem;
+                    border-radius: 8px;
+                    border: none;
+                    font-weight: 500;
+                    transition: all 0.3s;
+                    text-decoration: none;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                }
+
+                .btn-action:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                }
+
+                .btn-new-student {
+                    background: #007bff;
+                    color: white;
+                }
+
+                .btn-new-student:hover {
+                    background: #0056b3;
+                    color: white;
+                }
+
+                .btn-load-excel {
+                    background: var(--color-success);
+                    color: white;
+                }
+
+                .btn-load-excel:hover {
+                    background: #218838;
+                    color: white;
+                }
+
+                /* Table Card */
+                .table-card {
+                    background: white;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+                    overflow: hidden;
+                }
+
+                .table {
+                    margin-bottom: 0;
+                }
+
+                .table thead th {
+                    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+                    color: white;
+                    font-weight: 500;
+                    padding: 1rem;
+                    border: none;
+                }
+
+                .table tbody td {
+                    padding: 1rem;
+                    vertical-align: middle;
+                }
+
+                .table tbody tr {
+                    transition: all 0.2s;
+                }
+
+                .table tbody tr:hover {
+                    background-color: #f8f9fa;
+                }
+
+                .btn-sm {
+                    padding: 0.375rem 0.75rem;
+                    border-radius: 5px;
+                    transition: all 0.2s;
+                }
+
+                .btn-sm:hover {
+                    transform: scale(1.05);
+                }
+
+                /* Modal */
+                .modal-content {
+                    border-radius: 15px;
+                    border: none;
+                }
+
+                .modal-header {
+                    background: linear-gradient(135deg, var(--color-success) 0%, #218838 100%);
+                    color: white;
+                    border-radius: 15px 15px 0 0;
+                    padding: 1.5rem;
+                }
+
+                .modal-header .btn-close {
+                    filter: brightness(0) invert(1);
+                }
+
+                .modal-body {
+                    padding: 2rem;
+                }
+
+                /* Responsive */
+                @media (max-width: 1200px) {
+                    .nav-menu {
+                        flex-wrap: wrap;
+                    }
+                }
+
+                @media (max-width: 768px) {
+                    .header-content {
+                        flex-direction: column;
+                        gap: 1rem;
+                    }
+
+                    .nav-menu {
+                        width: 100%;
+                        flex-wrap: wrap;
+                    }
+                    
+                    .nav-link {
+                        font-size: 0.85rem;
+                        padding: 0.5rem 0.8rem;
+                    }
+
+                    .user-section {
+                        width: 100%;
+                        justify-content: space-between;
+                    }
+
+                    .logo-section h3 {
+                        font-size: 1.2rem;
+                    }
+
+                    .action-buttons {
+                        flex-direction: column;
+                    }
+
+                    .btn-action {
+                        width: 100%;
+                        justify-content: center;
+                    }
+                }
+        </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <!-- Logo/Título -->
+            <div class="logo-section">
+                <h3><i class="bi bi-mortarboard-fill"></i> Sistema SABER PRO UTS</h3>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="nav-menu">
+                <a class="nav-link" href="/coordinador/dashboard">
+                    <i class="bi bi-house-door-fill"></i> Dashboard
+                </a>
+                <a class="nav-link active" href="/coordinador/estudiantes">
+                    <i class="bi bi-people-fill"></i> Estudiantes
+                </a>
+                <!--<a class="nav-link" href="/coordinador/resultados">
+                    <i class="bi bi-clipboard-data-fill"></i> Resultados
+                </a>-->
+                <a class="nav-link" href="/coordinador/informes/general">
+                    <i class="bi bi-graph-up"></i> Informe General
+                </a>
+                <a class="nav-link" href="/coordinador/informes/beneficios">
+                    <i class="bi bi-award-fill"></i> Informe Beneficios
+                </a>
+            </nav>
+
+            <!-- User Section -->
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span th:text="${usuario != null ? usuario.correoElectronico : 'coordinador@uts.edu.co'}">coordinador@uts.edu.co</span>
+                </div>
+                <a class="logout-btn" href="/logout">
+                    <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="page-title bg-white rounded">
+            <i class="bi bi-people"></i>
+            Gestión de Estudiantes
+        </h2>
+
+        <!-- Botones de acción -->
+      <div class="action-buttons">
+    
+            <a href="/coordinador/estudiantes/nuevo" class="btn-action-large btn-new-student">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"> 
+                    <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                Nuevo Estudiante
+            </a>
+            
+            <a href="/coordinador/resultados/nuevo" class="btn-action-large btn-new-result">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                    <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                    <line x1="8" y1="7" x2="16" y2="7" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="8" y1="11" x2="16" y2="11" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="8" y1="15" x2="13" y2="15" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="18" cy="18" r="4" fill="currentColor"/>
+                    <line x1="18" y1="16.5" x2="18" y2="19.5" stroke="white" stroke-width="1.5"/>
+                    <line x1="16.5" y1="18" x2="19.5" y2="18" stroke="white" stroke-width="1.5"/>
+                </svg>
+                Cargar Nuevo Resultado
+            </a>
+            
+            <button class="btn-action-large btn-load-excel" data-bs-toggle="modal" data-bs-target="#cargaMasivaModal">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    <path d="M8 10h2v2H8z"/>
+                    <path d="M11 10h2v2h-2z"/>
+                </svg>
+                Cargar desde Excel 
+            </button>
+            
+        </div>
+        <div class="search-container mb-3">
+            <div class="input-group" style="max-width: 400px;">
+                <span class="input-group-text bg-white">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" 
+                    class="form-control" 
+                    id="searchInput" 
+                    placeholder="Buscar por número de documento..."
+                    onkeyup="buscarEstudiante()">
+                <button class="btn btn-outline-secondary" type="button" onclick="limpiarBusqueda()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <small class="text-muted d-block mt-2">
+                <i class="bi bi-info-circle"></i> Ingrese el número de documento para filtrar
+            </small>
+        </div>
+        <!-- Tabla de Estudiantes -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Documento</th>
+                            <th>Nombre Completo</th>
+                            <th>Correo</th>
+                            <th>Programa</th>
+                            <th>Registro ICFES</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="est : ${estudiantes}">
+                            <td th:text="${est.numDocumento}">1098765432</td>
+                            <td th:text="${est.nombreCompleto}">Juan Perez</td>
+                            <td th:text="${est.correoElectronico}">juan@correo.uts.edu.co</td>
+                            <td th:text="${est.programaAcademico}">Ingeniería de Sistemas</td>
+                            <td th:text="${est.numRegistroIcfes}">REG2025001</td>
+                            <td>
+                                <a th:href="@{/coordinador/estudiantes/editar/{doc}(doc=${est.numDocumento})}"
+                                   class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a th:href="@{/coordinador/informes/estudiante/{reg}(reg=${est.numRegistroIcfes})}"
+                                   class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <button type="button" 
+                                        class="btn btn-sm btn-danger"
+                                        th:data-doc="${est.numDocumento}"
+                                        onclick="confirmDelete(this)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <button type="button" 
+                                        class="btn btn-sm btn-primary"
+                                        th:data-doc="${est.numDocumento}"
+                                        th:data-nombre="${est.nombreCompleto}"
+                                        onclick="cambiarPassword(this)"
+                                        title="Cambiar Contraseña">
+                                    <i class="bi bi-key-fill"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(estudiantes)}">
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No hay estudiantes registrados
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Carga Masiva -->
+       <div class="modal fade" id="cargaMasivaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-file-earmark-excel me-2"></i>
+                        Carga Masiva de Resultados
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/coordinador/resultados/carga-masiva}" method="post" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-info-circle"></i> Formatos Soportados</h6>
+                            <p class="mb-2">El sistema detecta automáticamente el formato. Puedes subir:</p>
+                            <ol class="small mb-0">
+                                <li><strong>Solo resultados CON niveles</strong> (20 columnas): Registro + puntajes + niveles</li>
+                                <li><strong>Solo resultados SIN niveles</strong> (11 columnas): Registro + puntajes (se calculan niveles automáticamente)</li>
+                                <li><strong>Estudiante + Resultados CON niveles</strong> (28 columnas): Crea estudiante si no existe</li>
+                                <li><strong>Estudiante + Resultados SIN niveles</strong> (20 columnas): Crea estudiante + calcula niveles</li>
+                            </ol>
+                            <p class="small mt-2 mb-0"><strong>Nota:</strong> La primera fila debe ser el encabezado.</p>
+                            <p class="small mb-0"><strong>ANULADO:</strong> Si el puntaje dice "ANULADO", se marca como anulado.</p>
+                        </div>
+                        <div class="mb-3">
+                            <label for="archivoResultados" class="form-label">Seleccionar archivo Excel (.xlsx)</label>
+                            <input type="file" class="form-control" id="archivoResultados" name="archivo"
+                                   accept=".xlsx,.xls" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-upload"></i> Cargar Resultados
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+    <script th:inline="javascript">
+        // Mostrar mensajes con SweetAlert2
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            if (urlParams.has('success')) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Éxito!',
+                    text: 'Estudiante creado exitosamente',
+                    confirmButtonColor: '#28a745',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            if (urlParams.has('updated')) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Actualizado',
+                    text: 'Estudiante actualizado exitosamente',
+                    confirmButtonColor: '#17a2b8',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+            
+            if (urlParams.has('deleted')) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Eliminado',
+                    text: 'Estudiante eliminado exitosamente',
+                    confirmButtonColor: '#ffc107',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }
+
+            if (urlParams.has('error')) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Ocurrió un error al procesar la solicitud',
+                    confirmButtonColor: '#dc3545'
+                });
+            }
+        });
+
+        // Confirmar eliminación con SweetAlert2
+        function confirmDelete(button) {
+            const doc = button.getAttribute('data-doc');
+            
+            Swal.fire({
+                title: '¿Está seguro?',
+                text: "Esta acción no se puede deshacer",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Crear y enviar formulario
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/coordinador/estudiantes/eliminar/' + doc;
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+        function cambiarPassword(button) {
+        const numDocumento = button.getAttribute('data-doc');
+        const nombreEstudiante = button.getAttribute('data-nombre');
+
+        Swal.fire({
+            title: 'Cambiar Contraseña',
+            html: `
+                <div style="text-align: left;">
+                    <p style="margin-bottom: 15px;"><strong>Estudiante:</strong> ${nombreEstudiante}</p>
+                    <p style="margin-bottom: 10px; color: #6c757d;">Ingrese la nueva contraseña:</p>
+                </div>
+            `,
+            input: 'password',
+            inputPlaceholder: 'Nueva contraseña',
+            inputAttributes: {
+                autocapitalize: 'off',
+                autocomplete: 'new-password',
+                minlength: 4
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Cambiar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#a4c639',
+            cancelButtonColor: '#6c757d',
+            showLoaderOnConfirm: true,
+            preConfirm: (password) => {
+                if (!password || password.trim() === '') {
+                    Swal.showValidationMessage('La contraseña no puede estar vacía');
+                    return false;
+                }
+                if (password.length < 4) {
+                    Swal.showValidationMessage('La contraseña debe tener al menos 4 caracteres');
+                    return false;
+                }
+
+                return fetch(`/coordinador/estudiantes/cambiar-password/${numDocumento}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ nuevaPassword: password })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => {
+                            throw new Error(err.error || 'Error al cambiar contraseña');
+                        });
+                    }
+                    return response.json();
+                })
+                .catch(error => {
+                    Swal.showValidationMessage(`Error: ${error.message}`);
+                });
+            },
+            allowOutsideClick: () => !Swal.isLoading()
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Contraseña Actualizada!',
+                    html: `
+                        <p>La contraseña de <strong>${nombreEstudiante}</strong> ha sido cambiada exitosamente.</p>
+                    `,
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#a4c639'
+                });
+            }
+        });
+    }
+    // Función de búsqueda por documento
+            function buscarEstudiante() {
+                const input = document.getElementById('searchInput');
+                const filter = input.value.toUpperCase();
+                const table = document.querySelector('.table-card table tbody');
+                const rows = table.getElementsByTagName('tr');
+                
+                let encontrados = 0;
+                
+                for (let i = 0; i < rows.length; i++) {
+                    const firstCell = rows[i].getElementsByTagName('td')[0];
+                    
+                    if (firstCell) {
+                        const txtValue = firstCell.textContent || firstCell.innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            rows[i].style.display = '';
+                            encontrados++;
+                        } else {
+                            rows[i].style.display = 'none';
+                        }
+                    }
+                }
+            }
+
+            // Función para limpiar búsqueda
+            function limpiarBusqueda() {
+                const input = document.getElementById('searchInput');
+                input.value = '';
+                buscarEstudiante();
+                input.focus();
+            }
+    </script>
+</body>
+</html>

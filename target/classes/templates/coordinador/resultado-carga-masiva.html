@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado Carga Masiva - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--color-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Horizontal Superior */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .logo-section p {
+            margin: 0;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* User Section */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: var(--color-dark);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .back-btn {
+            background: var(--color-gray);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+            color: white;
+            transform: translateX(-3px);
+        }
+
+        /* Estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: var(--color-white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .stat-box i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-box h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-box p {
+            color: var(--color-gray);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* Alertas */
+        .custom-alert {
+            border-radius: 12px;
+            border: none;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .custom-alert h5 {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Cards */
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 1.25rem 1.5rem;
+            border: none;
+        }
+
+        .card-header-custom h5 {
+            margin: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body-custom {
+            padding: 1.5rem;
+        }
+
+        /* Tabla */
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            font-weight: 500;
+            padding: 1rem;
+            border: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--color-light-green);
+        }
+
+        .badge {
+            font-weight: 600;
+            padding: 0.5em 0.8em;
+            font-size: 0.85rem;
+        }
+
+        /* Botones */
+        .btn-view-all {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .btn-view-all:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(164, 198, 57, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Horizontal Superior -->
+    <header class="top-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h3><i class="bi bi-mortarboard-fill"></i> UTS SABER PRO</h3>
+                <p>Sistema de Gestión Académica</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <a class="nav-link" href="/coordinador/dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a class="nav-link active" href="/coordinador/estudiantes">
+                    <i class="bi bi-people"></i> Estudiantes
+                </a>
+                <a class="nav-link" href="/coordinador/informes/general">
+                    <i class="bi bi-bar-chart"></i> Informes
+                </a>
+                <a class="nav-link" href="/coordinador/informes/beneficios">
+                    <i class="bi bi-gift"></i> Beneficios
+                </a>
+            </nav>
+            
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Coordinador</span>
+                </div>
+                <a href="/logout" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h1 class="page-title">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            Resultado de Importación Masiva
+        </h1>
+
+        <a href="/coordinador/estudiantes" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Regresar a Estudiantes
+        </a>
+
+        <!-- Estadísticas de la Carga -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <i class="bi bi-file-text text-primary"></i>
+                <h3 th:text="${resultado.totalProcesados}">0</h3>
+                <p>Registros Procesados</p>
+            </div>
+            <div class="stat-box">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <h3 th:text="${resultado.exitosos}">0</h3>
+                <p>Importados Exitosamente</p>
+            </div>
+            <div class="stat-box">
+                <i class="bi bi-x-circle-fill text-danger"></i>
+                <h3 th:text="${resultado.errores}">0</h3>
+                <p>Errores Detectados</p>
+            </div>
+        </div>
+
+        <!-- Los mensajes ahora se mostrarán con SweetAlert2 -->
+
+        <!-- Detalle de la Carga -->
+        <div class="content-card">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-list-check"></i> Detalle del Proceso de Importación</h5>
+            </div>
+            <div class="card-body-custom">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="80">Fila</th>
+                                <th width="150">Estado</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="mensaje, iterStat : ${resultado.mensajes}">
+                                <td th:text="${iterStat.count}">1</td>
+                                <td>
+                                    <span th:if="${#strings.startsWith(mensaje, '✓')}" class="badge bg-success">
+                                        <i class="bi bi-check-lg"></i> Exitoso
+                                    </span>
+                                    <span th:if="${#strings.startsWith(mensaje, '✗')}" class="badge bg-danger">
+                                        <i class="bi bi-x-lg"></i> Error
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${#strings.startsWith(mensaje, '✓')}" class="text-success fw-medium" th:text="${mensaje}">Mensaje</span>
+                                    <span th:if="${#strings.startsWith(mensaje, '✗')}" class="text-danger fw-medium" th:text="${mensaje}">Mensaje</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(resultado.mensajes)}">
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-2"></i>
+                                    <p class="mt-2 mb-0">No hay registros de procesamiento</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen Final -->
+        <div class="content-card">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-people-fill"></i> Base de Datos de Estudiantes</h5>
+            </div>
+            <div class="card-body-custom">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <p class="text-muted mb-1">Total de estudiantes registrados en el sistema</p>
+                        <h3 class="mb-0" style="color: var(--color-primary);">
+                            <i class="bi bi-person-check-fill"></i>
+                            <strong th:text="${#lists.size(estudiantes)}">0</strong> estudiantes
+                        </h3>
+                    </div>
+                    <a href="/coordinador/estudiantes" class="btn-view-all">
+                        <i class="bi bi-list-ul"></i> Ver Lista Completa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script th:inline="javascript">
+        // Datos del resultado
+        const exitosos = /*[[${resultado.exitosos}]]*/ 0;
+        const errores = /*[[${resultado.errores}]]*/ 0;
+        const totalProcesados = /*[[${resultado.totalProcesados}]]*/ 0;
+
+        // Mostrar SweetAlert según el resultado
+        window.addEventListener('DOMContentLoaded', function() {
+            if (exitosos > 0 && errores === 0) {
+                // Importación 100% exitosa
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Importación Exitosa!',
+                    html: `
+                        <div style="font-size: 1.1rem;">
+                            <p><strong>${exitosos}</strong> estudiante(s) fueron registrados correctamente.</p>
+                            <p class="text-muted mb-0">Todos los registros se procesaron sin errores.</p>
+                        </div>
+                    `,
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#a4c639',
+                    timer: 5000,
+                    timerProgressBar: true
+                });
+            } else if (exitosos > 0 && errores > 0) {
+                // Importación parcial con errores
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Importación Parcial',
+                    html: `
+                        <div style="font-size: 1.1rem;">
+                            <p><strong>${exitosos}</strong> estudiante(s) registrados exitosamente.</p>
+                            <p><strong>${errores}</strong> registro(s) con errores.</p>
+                            <p class="text-muted mb-0">Revise el detalle a continuación para identificar los errores.</p>
+                        </div>
+                    `,
+                    confirmButtonText: 'Ver Detalle',
+                    confirmButtonColor: '#ffc107',
+                    showClass: {
+                        popup: 'animate__animated animate__fadeInDown'
+                    }
+                });
+            } else if (exitosos === 0 && errores > 0) {
+                // Error total
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error en la Importación',
+                    html: `
+                        <div style="font-size: 1.1rem;">
+                            <p>No se pudo registrar ningún estudiante.</p>
+                            <p><strong>${errores}</strong> registro(s) presentaron errores.</p>
+                            <p class="text-muted mb-0">Por favor, revise el formato del archivo y corrija los errores indicados en el detalle.</p>
+                        </div>
+                    `,
+                    confirmButtonText: 'Revisar Errores',
+                    confirmButtonColor: '#dc3545',
+                    showClass: {
+                        popup: 'animate__animated animate__shakeX'
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

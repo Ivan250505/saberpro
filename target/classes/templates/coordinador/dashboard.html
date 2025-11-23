@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Coordinador - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            background-image: url('/images/coor.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section {
+            flex-shrink: 0;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* User Section */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-badge i {
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn i {
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-grow: 1;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        /* Quick Access Cards */
+        .quick-access-section {
+            margin-bottom: 3rem;
+        }
+
+        .access-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            height: 100%;
+        }
+
+        .access-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(164, 198, 57, 0.3);
+        }
+
+        .svg-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .access-card h5 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .access-card p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Info Button */
+        .info-button {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(164, 198, 57, 0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .info-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(164, 198, 57, 0.4);
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 1.5rem;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-body ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .modal-body ul li {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .modal-body ul li strong {
+            color: var(--color-primary);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--color-dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav-menu {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .nav-link {
+                font-size: 0.85rem;
+                padding: 0.5rem 0.8rem;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .logo-section h3 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <!-- Logo/Título -->
+            <div class="logo-section">
+                <h3><i class="bi bi-mortarboard-fill"></i> Sistema SABER PRO UTS</h3>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="nav-menu">
+                <a class="nav-link active" href="/coordinador/dashboard">
+                    <i class="bi bi-house-door-fill"></i> Dashboard
+                </a>
+                <a class="nav-link" href="/coordinador/estudiantes">
+                    <i class="bi bi-people-fill"></i> Estudiantes
+                </a>
+                <a class="nav-link" href="/coordinador/informes/general">
+                    <i class="bi bi-graph-up"></i> Informe General
+                </a>
+                <a class="nav-link" href="/coordinador/informes/beneficios">
+                    <i class="bi bi-award-fill"></i> Informe Beneficios
+                </a>
+            </nav>
+
+            <!-- User Section -->
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span th:text="${usuario.correoElectronico}">coordinador@uts.edu.co</span>
+                </div>
+                <a class="logout-btn" href="/logout">
+                    <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="page-title">Bienvenido al Panel de Coordinación</h2>
+
+        <!-- Accesos Rápidos -->
+        <div class="quick-access-section">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <a href="/coordinador/estudiantes/nuevo" class="access-card">
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="8" r="4" fill="#a4c639"/>
+                            <path d="M20 21C20 17.134 16.418 14 12 14C7.582 14 4 17.134 4 21" stroke="#a4c639" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="18" cy="6" r="3" fill="#FF6B6B"/>
+                            <line x1="18" y1="4.5" x2="18" y2="7.5" stroke="white" stroke-width="1.5"/>
+                            <line x1="16.5" y1="6" x2="19.5" y2="6" stroke="white" stroke-width="1.5"/>
+                        </svg>
+                        <h5>Nuevo Estudiante</h5>
+                        <p>Registrar nuevo estudiante en el sistema</p>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/coordinador/resultados/nuevo" class="access-card">
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="5" y="3" width="14" height="18" rx="2" fill="#42A5F5"/>
+                            <line x1="8" y1="7" x2="16" y2="7" stroke="white" stroke-width="1.5"/>
+                            <line x1="8" y1="11" x2="16" y2="11" stroke="white" stroke-width="1.5"/>
+                            <line x1="8" y1="15" x2="13" y2="15" stroke="white" stroke-width="1.5"/>
+                            <circle cx="18" cy="18" r="4" fill="#a4c639"/>
+                            <line x1="18" y1="16.5" x2="18" y2="19.5" stroke="white" stroke-width="1.5"/>
+                            <line x1="16.5" y1="18" x2="19.5" y2="18" stroke="white" stroke-width="1.5"/>
+                        </svg>
+                        <h5>Nuevo Resultado</h5>
+                        <p>Cargar resultado de prueba SABER PRO</p>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/coordinador/informes/general" class="access-card">
+                        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="14" width="4" height="7" rx="1" fill="#FF9800"/>
+                            <rect x="10" y="8" width="4" height="13" rx="1" fill="#42A5F5"/>
+                            <rect x="16" y="4" width="4" height="17" rx="1" fill="#a4c639"/>
+                        </svg>
+                        <h5>Ver Informes</h5>
+                        <p>Consultar reportes y estadísticas</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón de Información -->
+        <div class="text-center mt-5">
+            <button class="info-button" data-bs-toggle="modal" data-bs-target="#infoModal">
+                <i class="bi bi-info-circle-fill me-2"></i> Ver Funciones de Coordinación
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="mb-0">© 2025 Universidad de Tecnología y Sistemas - Sistema SABER PRO</p>
+    </footer>
+
+    <!-- Modal de Información -->
+    <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="infoModalLabel">
+                        <i class="bi bi-info-circle-fill me-2"></i> Funciones de Coordinación
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        <li>
+                            <strong>Gestión de Estudiantes:</strong> Crear, editar, eliminar y consultar información de estudiantes
+                        </li>
+                        <li>
+                            <strong>Gestión de Resultados:</strong> Cargar resultados de pruebas SABER PRO (individuales o masivos)
+                        </li>
+                        <li>
+                            <strong>Generación de Informes:</strong> Informes detallados, por estudiante y de beneficios
+                        </li>
+                        <li>
+                            <strong>Cálculo Automático:</strong> Los incentivos se calculan automáticamente al cargar resultados
+                        </li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
