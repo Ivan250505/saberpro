@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Beneficios - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            background-image: url('/images/coor.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-light);
+        }
+
+        /* Header */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* User Section */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-grow: 1;
+            width: 100%;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            color: var(--color-dark);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Tabla Detallada */
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            font-weight: 500;
+            padding: 1rem;
+            border: none;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        .table tbody td {
+            padding: 0.875rem;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            font-weight: 600;
+            padding: 0.4em 0.7em;
+            font-size: 75%;
+        }
+        
+        .indicator-icon {
+            font-size: 1.1rem;
+            margin-right: 3px;
+        }
+
+        .alert-info-custom {
+            background: var(--color-light-green);
+            border-left: 4px solid var(--color-primary);
+            color: var(--color-dark);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .table {
+                font-size: 0.8rem;
+            }
+
+            .table thead th,
+            .table tbody td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h3><i class="bi bi-mortarboard-fill "></i> UTS - SABER PRO</h3>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="/coordinador/dashboard" class="nav-link">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="/coordinador/estudiantes" class="nav-link">
+                    <i class="bi bi-people"></i> Estudiantes
+                </a>
+                 <!--<a class="nav-link" href="/coordinador/resultados">
+                    <i class="bi bi-clipboard-data-fill"></i> Resultados
+                </a>-->
+                <a href="/coordinador/informes/general" class="nav-link">
+                    <i class="bi bi-bar-chart"></i> Informe General
+                </a>
+                <a href="/coordinador/informes/beneficios" class="nav-link active">
+                    <i class="bi bi-gift"></i> Informe Beneficios
+                </a>
+            </nav>
+            
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Coordinador</span>
+                </div>
+                <a href="/logout" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1 class="page-title bg-white rounded">
+            <i class="bi bi-gift"></i>
+            Informe de Beneficios e Incentivos
+        </h1>
+
+        <div class="alert-info-custom">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Información:</strong> Detalle de estudiantes que cumplen con los requisitos de excelencia académica según el <strong>Acuerdo 01-009</strong>.
+        </div>
+
+        <!-- Tabla de Beneficios -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Registro ICFES</th>
+                            <th>Estudiante</th>
+                            <th class="text-center">Puntaje Global</th>
+                            <th class="text-center">Exoneración Seminario</th>
+                            <th class="text-center">Nota Asignada</th>
+                            <th class="text-center">Beca Derechos</th>
+                            <th class="text-center">Vigencia</th>
+                            <th class="text-center">Graduación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="inc : ${incentivos}">
+                            <td th:text="${inc.numRegistroIcfes}">REG2025001</td>
+                            <td th:text="${inc.estudiante != null ? inc.estudiante.nombreCompleto : 'N/A'}">Juan Perez</td>
+                            <td class="text-center">
+                                <strong th:text="${inc.estudiante != null and inc.estudiante.resultadoSaberPro != null ? inc.estudiante.resultadoSaberPro.puntajeGlobal : 'N/A'}">255</strong>
+                            </td>
+                            <td class="text-center">
+                                <div th:if="${inc.exoneradoSeminario}" class="text-info fw-bold">
+                                    <i class="bi bi-patch-check-fill indicator-icon"></i> EXONERADO
+                                </div>
+                                <div th:unless="${inc.exoneradoSeminario}" class="text-muted">
+                                    <i class="bi bi-x-circle indicator-icon"></i> No aplica
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <strong th:if="${inc.notaSeminarioAsignada != null}" th:text="${#numbers.formatDecimal(inc.notaSeminarioAsignada, 1, 1)}">5.0</strong>
+                                <span th:unless="${inc.notaSeminarioAsignada != null}" class="text-muted">N/A</span>
+                            </td>
+                            <td class="text-center">
+                                <div th:switch="${inc.porcentajeBecaDerechos}">
+                                    <div th:case="100" class="text-success fw-bold">
+                                        <i class="bi bi-stars indicator-icon"></i> BECA TOTAL
+                                    </div>
+                                    <div th:case="50" class="text-warning fw-bold">
+                                        <i class="bi bi-star-half indicator-icon"></i> MEDIA BECA
+                                    </div>
+                                    <div th:case="*" class="text-muted">
+                                        <i class="bi bi-cash indicator-icon"></i> Sin Beca
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center" th:text="${inc.vigenciaHasta != null ? #temporals.format(inc.vigenciaHasta, 'dd/MM/yyyy') : 'N/A'}">31/12/2025</td>
+                            <td class="text-center">
+                                <span th:if="${inc.puedeGraduarse}" class="badge bg-success">
+                                    <i class="bi bi-check-lg"></i> SÍ
+                                </span>
+                                <span th:unless="${inc.puedeGraduarse}" class="badge bg-danger">
+                                    <i class="bi bi-x-lg"></i> NO
+                                </span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(incentivos)}">
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="bi bi-exclamation-circle me-2"></i> No hay estudiantes que cumplan con los requisitos de beneficios.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

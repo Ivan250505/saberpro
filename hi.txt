@@ -1,0 +1,151 @@
+¡Entiendo! Estás trabajando en un parcial práctico de programación con Spring Boot y MySQL para desarrollar un sistema de gestión y seguimiento de los resultados de las pruebas Saber Pro, y necesitas que te ayude a estructurar los elementos clave: los roles, las historias de usuario y el diseño de la base de datos.
+
+Aquí tienes el análisis y la estructura de tu proyecto como una "uvita" (organizado y completo) basado en los documentos que proporcionaste.
+
+🍇 Estructura del Proyecto Saber Pro
+1. Roles Propuestos para el Sistema 🧑‍💻
+Basado en la necesidad de un rol que gestione la coordinación, propongo tres (3) roles para el sistema:
+
+Rol	Descripción	Acciones Clave
+Administrador (Nuevo)	Encargado del mantenimiento general del sistema y la creación inicial de cuentas de Coordinación.	Crear/Editar/Eliminar usuarios de Coordinación.
+Coordinación	Maneja la información de los estudiantes, los resultados, y determina los beneficios.	
+Administrar Alumnos (CRUD) , Generar Informes (Detallado, Beneficios).
+
+
+Estudiante	Consulta sus resultados individuales y los beneficios obtenidos.	
+Consultar Resultado Único, Consultar Resultados Totales, Consultar Resultado Beneficio.
+
+
+Exportar a Hojas de cálculo
+
+2. Historias de Usuario (Funcionalidades) 📝
+Las historias de usuario están desglosadas por rol, cubriendo los requerimientos funcionales del sistema.
+
+A. Historias de Usuario para el Administrador
+HU-ADMIN-01: Como Administrador, quiero crear, editar y eliminar cuentas de Coordinación para poder delegar la gestión académica del sistema.
+
+
+HU-ADMIN-02: Como Administrador, quiero gestionar los parámetros de los incentivos (p. ej., puntajes mínimos y notas de exoneración) para asegurar que los beneficios se apliquen según el Acuerdo No. 01-009.
+
+B. Historias de Usuario para la Coordinación
+
+HU-COORD-01 (CRUD Alumnos): Como Coordinación, quiero crear, consultar, actualizar y eliminar la información de los Estudiantes para mantener la base de datos de los evaluados al día.
+
+Nota: Esto incluye la carga de resultados masivos desde el archivo Excel.
+
+
+HU-COORD-02 (Informe Detallado): Como Coordinación, quiero generar un informe detallado de todos los resultados de las pruebas Saber Pro para realizar un seguimiento del desempeño académico.
+
+
+HU-COORD-03 (Informe Beneficios): Como Coordinación, quiero generar un informe consolidado de los estudiantes que cumplen con los requisitos para los diferentes incentivos UTS para poder comunicar y aplicar las exenciones/becas.
+
+
+Requisito: Evaluar si el estudiante cumple con los puntajes (p. ej., > 241 puntos para 100% beca).
+
+C. Historias de Usuario para el Estudiante
+
+HU-EST-01 (Identificación): Como Estudiante, quiero acceder al sistema con mi número de documento para verificar mi identidad y consultar mi información.
+
+
+HU-EST-02 (Resultado Único): Como Estudiante, quiero visualizar mi puntaje global y mis puntajes por cada competencia de la prueba Saber Pro para conocer mi rendimiento en detalle.
+
+
+HU-EST-03 (Resultado Beneficio): Como Estudiante, quiero consultar el estado de los beneficios (exoneración de trabajo de grado y beca de derechos de grado) que obtuve por mi puntaje para saber qué incentivos puedo aplicar.
+
+3. Diseño de la Base de Datos (MySQL) 💾
+Se proponen las siguientes tablas clave. Puedes utilizar el campo Número de registro del Excel como clave externa (Foreign Key) en tablas que se relacionen con el estudiante.
+
+A. Tabla Usuario (Para la autenticación)
+Campo	Tipo de Dato	Restricciones	Descripción
+id_usuario	INT	PK, Auto Increment	Clave primaria.
+nombre_usuario	VARCHAR(50)	Not Null, Unique	Nombre de usuario o correo.
+password	VARCHAR(255)	Not Null	Contraseña (encriptada).
+rol	ENUM('ADMIN', 'COORD', 'ESTUDIANTE')	Not Null	Rol del usuario.
+num_documento_fk	VARCHAR(20)	FK a Estudiante	Se relaciona con la tabla Estudiante si es un estudiante.
+
+Exportar a Hojas de cálculo
+
+B. Tabla Estudiante (Datos personales y clave de resultados)
+Campo	Tipo de Dato	Restricciones	Descripción
+num_documento	VARCHAR(20)	PK	
+Número de documento (CC/CE).
+
+primer_apellido	VARCHAR(50)	Not Null	
+Primer Apellido.
+
+segundo_apellido	VARCHAR(50)	Nullable	
+Segundo Apellido.
+
+primer_nombre	VARCHAR(50)	Not Null	
+Primer Nombre.
+
+segundo_nombre	VARCHAR(50)	Nullable	
+Segundo Nombre.
+
+correo_electronico	VARCHAR(100)	Not Null	
+Correo Electrónico.
+
+num_telefono	VARCHAR(15)	Nullable	
+Número Telefónico.
+
+num_registro_icfes	VARCHAR(50)	Unique, Not Null	
+
+Número de registro (clave única de la prueba).
+
+propuesta_tg_aprobada	BOOLEAN	Not Null	
+Indica si aprobó la propuesta de trabajo de grado.
+
+
+
+Exportar a Hojas de cálculo
+
+C. Tabla Resultado_Saber_Pro (Puntajes del examen)
+Campo	Tipo de Dato	Restricciones	Descripción
+id_resultado	INT	PK, Auto Increment	Clave primaria.
+num_registro_icfes_fk	VARCHAR(50)	FK a Estudiante	
+Número de registro del estudiante.
+
+puntaje_global	INT	Not Null	
+Puntaje Total (0-300).
+
+
+nivel_global	VARCHAR(10)	Not Null	
+Nivel global (Nivel 1-4).
+
+comunicacion_escrita	INT	Not Null	
+Puntaje Comunicación Escrita.
+
+... campos para las demás competencias...	INT	Not Null	
+Razonamiento Cuantitativo, Lectura Crítica, etc..
+
+nivel_ingles	VARCHAR(5)	Not Null	
+Nivel de Inglés (A0, A1, B1, B2).
+
+
+Exportar a Hojas de cálculo
+
+D. Tabla Incentivo_UTS (Beneficios obtenidos)
+Campo	Tipo de Dato	Restricciones	Descripción
+id_incentivo	INT	PK, Auto Increment	Clave primaria.
+num_registro_icfes_fk	VARCHAR(50)	FK a Estudiante	
+Número de registro del estudiante.
+
+exonerado_tg	BOOLEAN	Not Null	
+¿Exonerado de informe final/Seminario?.
+
+
+nota_asignada	DECIMAL(2,1)	Nullable	
+Nota (4.5, 4.7, 5.0) si fue exonerado.
+
+
+beca_derechos_grado	INT	Not Null	
+Porcentaje de beca (0, 50, 100).
+
+
+vigencia_hasta	DATE	Nullable	
+Fecha de vencimiento del incentivo (1 año después de publicación).
+
+
+Exportar a Hojas de cálculo
+
+¿Quieres que te detalle ahora un ejemplo de las clases principales (Modelos/Entities) en Java con Spring Boot para comenzar la programación?

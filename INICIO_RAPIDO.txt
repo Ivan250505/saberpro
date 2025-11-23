@@ -1,0 +1,191 @@
+===============================================================================
+⚡ INICIO RÁPIDO - SISTEMA SABER PRO UTS
+===============================================================================
+
+PASOS PARA EJECUTAR EL PROYECTO (5 MINUTOS):
+
+1️⃣ CREAR LA BASE DE DATOS
+   • Abrir MySQL Workbench (o consola MySQL)
+   • Ejecutar: mysql -u root -p
+   • Copiar TODO el contenido de: sql.txt
+   • Pegar y ejecutar
+   ✅ Listo! BD creada con datos de prueba
+
+2️⃣ CONFIGURAR EL PROYECTO
+   • Abrir: src/main/resources/application.properties
+   • Cambiar (si es necesario):
+     spring.datasource.username=root
+     spring.datasource.password=TU_PASSWORD
+   ✅ Listo! Proyecto configurado
+
+3️⃣ EJECUTAR LA APLICACIÓN
+
+   OPCIÓN A - Consola:
+   mvn clean install
+   mvn spring-boot:run
+
+   OPCIÓN B - IDE:
+   • Ejecutar: SgsEspApplication.java
+
+   ✅ Esperar a que inicie...
+
+4️⃣ ABRIR EN EL NAVEGADOR
+   http://localhost:8080
+
+   ✅ Listo! El sistema está corriendo
+
+===============================================================================
+🔑 USUARIOS PARA PROBAR (Password: ver abajo)
+===============================================================================
+
+ADMIN:
+📧 admin@uts.edu.co
+🔐 admin123
+
+COORDINADOR:
+📧 coordinador1@uts.edu.co
+🔐 12345678
+
+ESTUDIANTES (Password = Número de documento):
+
+📧 juan.perez@correo.uts.edu.co → 🔐 1098765432
+   Puntaje: 255 | Beneficio: ⭐⭐⭐ Nota 5.0 + Beca 100%
+
+📧 maria.garcia@correo.uts.edu.co → 🔐 1098765433
+   Puntaje: 225 | Beneficio: ⭐⭐ Nota 4.7 + Beca 50%
+
+📧 carlos.rodriguez@correo.uts.edu.co → 🔐 1098765434
+   Puntaje: 195 | Beneficio: ⭐ Nota 4.5 + Sin Beca
+
+📧 ana.martinez@correo.uts.edu.co → 🔐 1098765435
+   Puntaje: 75 | Estado: ❌ NO PUEDE GRADUARSE
+
+📧 luis.lopez@correo.uts.edu.co → 🔐 1098765436
+   Puntaje: 150 | Sin beneficios pero SÍ puede graduarse
+
+===============================================================================
+📋 QUÉ PROBAR EN CADA ROL
+===============================================================================
+
+COMO ADMIN:
+✅ Ir a "Coordinadores" → Crear nuevo coordinador
+✅ Ir a "Configurar Incentivos" → Ver/Editar parámetros
+
+COMO COORDINADOR:
+✅ Ir a "Estudiantes" → Ver lista de 5 estudiantes
+✅ Ir a "Estudiantes" → Crear nuevo estudiante
+✅ Ir a "Resultados" → Ver resultados cargados
+✅ Ir a "Informe General" → Ver estadísticas
+✅ Ir a "Informe Beneficios" → Ver estudiantes con incentivos
+
+COMO ESTUDIANTE:
+✅ Ir a "Mis Resultados" → Ver puntajes por competencia
+✅ Ir a "Mis Beneficios" → Ver exoneración y beca
+
+===============================================================================
+❓ PROBLEMAS COMUNES
+===============================================================================
+
+PROBLEMA: "Cannot connect to MySQL"
+SOLUCIÓN: Verificar que MySQL esté corriendo
+          mysql.server start (Mac)
+          service mysql start (Linux)
+          Iniciar MySQL Workbench (Windows)
+
+PROBLEMA: "Port 8080 already in use"
+SOLUCIÓN: Cambiar puerto en application.properties:
+          server.port=8081
+
+PROBLEMA: "Table doesn't exist"
+SOLUCIÓN: Ejecutar el archivo sql.txt completo en MySQL
+
+PROBLEMA: "Access denied for user 'root'"
+SOLUCIÓN: Cambiar password en application.properties
+
+===============================================================================
+📁 ARCHIVOS IMPORTANTES
+===============================================================================
+
+✅ sql.txt - Script completo de la base de datos (COPIAR Y PEGAR)
+✅ README.md - Documentación completa del proyecto
+✅ RESUMEN_PROYECTO.txt - Resumen de todo lo creado
+✅ application.properties - Configuración de MySQL
+
+===============================================================================
+🎯 FLUJO DE PRUEBA RECOMENDADO
+===============================================================================
+
+1. Login como ADMIN
+   → Crear un coordinador nuevo
+   → Configurar parámetros de incentivos
+
+2. Login como COORDINADOR
+   → Ver los 5 estudiantes de prueba
+   → Crear un estudiante nuevo
+   → Cargar un resultado nuevo
+   → Ver que el incentivo se calcula automáticamente
+   → Generar informe general
+   → Generar informe de beneficios
+
+3. Login como ESTUDIANTE (Juan Perez - mejor puntaje)
+   → Ver resultados detallados
+   → Ver beneficios (Nota 5.0 + Beca 100%)
+
+4. Login como ESTUDIANTE (Ana Martínez - puntaje bajo)
+   → Ver que NO puede graduarse (< 80 puntos)
+
+===============================================================================
+✨ CARACTERÍSTICAS A DESTACAR EN LA PRESENTACIÓN
+===============================================================================
+
+✅ Cálculo AUTOMÁTICO de incentivos al cargar resultados
+✅ 3 roles con dashboards diferenciados por colores
+✅ Interface moderna con Bootstrap 5
+✅ Validación de requisito mínimo de graduación (80 pts)
+✅ 5 casos de prueba diferentes (excelente, bueno, básico, insuficiente, medio)
+✅ Relaciones 1:1 entre tablas (Estudiante-Resultado-Incentivo)
+✅ Triggers en MySQL para automatización
+✅ Vistas SQL para informes optimizados
+✅ Procedimientos almacenados para lógica de negocio
+
+===============================================================================
+📊 DEMOSTRACIÓN DEL CÁLCULO AUTOMÁTICO
+===============================================================================
+
+Para demostrar que los incentivos se calculan automáticamente:
+
+1. Login como COORDINADOR
+2. Ir a "Resultados" → "Nuevo Resultado"
+3. Seleccionar estudiante sin resultados
+4. Ingresar puntajes (ejemplo: puntaje_global = 245)
+5. Guardar
+6. ✨ El sistema calcula automáticamente:
+   • Exonerado: SÍ
+   • Nota asignada: 5.0
+   • Beca: 100%
+   • Vigencia: 1 año
+7. Ir a "Informe Beneficios" → Verificar que aparece
+
+===============================================================================
+🎓 PARA EL PROFESOR
+===============================================================================
+
+REQUISITOS CUMPLIDOS:
+✅ Sistema web con Spring Boot + MySQL
+✅ 3 roles (Admin, Coordinador, Estudiante)
+✅ Login con correo y cédula (sin cifrado)
+✅ Admin crea coordinadores
+✅ Coordinador hace CRUD de estudiantes y resultados
+✅ Coordinador ve informes generales y por estudiante
+✅ Coordinador configura parámetros de beneficios
+✅ Estudiante ve resultados y beneficios
+✅ Cálculo automático según Acuerdo 01-009
+✅ Validación de requisito mínimo (< 80 pts no gradúa)
+✅ Interface con Thymeleaf
+✅ Base de datos MySQL con tablas relacionadas
+✅ Datos de prueba incluidos
+✅ Documentación completa
+
+===============================================================================
+✅ TODO LISTO - ¡A EJECUTAR Y PROBAR! 🚀
+===============================================================================

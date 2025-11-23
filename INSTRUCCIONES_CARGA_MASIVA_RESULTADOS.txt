@@ -1,0 +1,397 @@
+===============================================================================
+✨ CARGA MASIVA DE RESULTADOS - INSTRUCCIONES COMPLETAS
+===============================================================================
+
+🎉 YA ESTÁ CASI LISTO - SOLO FALTAN ESTOS PASOS
+
+===============================================================================
+📋 ARCHIVOS CREADOS Y MODIFICADOS
+===============================================================================
+
+CREADOS:
+✅ CargaMasivaResultadosService.java - Servicio completo
+✅ migracion_agregar_modulos.sql - Script de migración de BD
+✅ Este archivo de instrucciones
+
+MODIFICADOS:
+✅ ResultadoSaberPro.java - Agregados campos nuevos y getters/setters
+✅ ResultadoSaberProService.java - Agregado cálculo automático de niveles
+
+FALTAN:
+❌ Agregar endpoint en CoordinadorController.java
+❌ Actualizar coordinador/resultados.html con botón de carga masiva
+❌ Crear vista coordinador/resultado-carga-masiva-resultados.html
+❌ Ejecutar migración SQL en la base de datos
+
+===============================================================================
+🗄️ PASO 1: EJECUTAR MIGRACIÓN EN LA BASE DE DATOS
+===============================================================================
+
+IMPORTANTE: Debes ejecutar este script en tu base de datos MySQL ANTES de iniciar
+la aplicación. Este script agrega las columnas necesarias para los nuevos módulos.
+
+1. Abre MySQL Workbench o tu cliente MySQL favorito
+2. Conéctate a la base de datos "saber_pro_uts"
+3. Ejecuta el contenido del archivo: migracion_agregar_modulos.sql
+
+Este script agrega:
+- puntaje_formulacion_proyectos y nivel_formulacion_proyectos
+- puntaje_pensamiento_cientifico y nivel_pensamiento_cientifico
+- puntaje_diseno_software y nivel_diseno_software
+- anulado (campo boolean)
+
+===============================================================================
+📝 PASO 2: AGREGAR ENDPOINT EN COORDINADOR CONTROLLER
+===============================================================================
+
+Agregar estos imports al inicio del archivo CoordinadorController.java:
+
+import com.sgsESP.app.service.CargaMasivaResultadosService;
+
+Agregar el autowired del servicio:
+
+@Autowired
+private CargaMasivaResultadosService cargaMasivaResultadosService;
+
+Agregar el endpoint para carga masiva (después del endpoint de resultados):
+
+@PostMapping("/resultados/carga-masiva")
+public String cargaMasivaResultados(
+    @RequestParam("archivo") MultipartFile archivo,
+    HttpSession session, Model model) {
+
+    Usuario coordinador = (Usuario) session.getAttribute("usuario");
+    if (coordinador == null) {
+        return "redirect:/login";
+    }
+
+    try {
+        CargaMasivaResultadosService.ResultadoCarga resultado =
+            cargaMasivaResultadosService.procesarArchivoResultados(archivo);
+
+        model.addAttribute("resultado", resultado);
+        model.addAttribute("coordinador", coordinador);
+
+        return "coordinador/resultado-carga-masiva-resultados";
+
+    } catch (Exception e) {
+        model.addAttribute("error", "Error al procesar el archivo: " + e.getMessage());
+        return "redirect:/coordinador/resultados?error";
+    }
+}
+
+===============================================================================
+🎨 PASO 3: ACTUALIZAR VISTA coordinador/resultados.html
+===============================================================================
+
+1. Buscar la línea donde está el botón "Nuevo Resultado" (aprox. línea 88)
+
+2. Agregar DESPUÉS de ese botón:
+
+<button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#cargaMasivaModal">
+    <i class="bi bi-file-earmark-excel"></i> Carga Masiva desde Excel
+</button>
+
+3. Agregar ANTES del </body> final (al final del archivo):
+
+<!-- Modal Carga Masiva -->
+<div class="modal fade" id="cargaMasivaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-excel"></i> Carga Masiva de Resultados</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/coordinador/resultados/carga-masiva}" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Formatos Soportados</h6>
+                        <p class="mb-2">El sistema detecta automáticamente el formato. Puedes subir:</p>
+                        <ol class="small mb-0">
+                            <li><strong>Solo resultados CON niveles</strong> (20 columnas): Registro + puntajes + niveles</li>
+                            <li><strong>Solo resultados SIN niveles</strong> (11 columnas): Registro + puntajes (se calculan niveles automáticamente)</li>
+                            <li><strong>Estudiante + Resultados CON niveles</strong> (28 columnas): Crea estudiante si no existe</li>
+                            <li><strong>Estudiante + Resultados SIN niveles</strong> (20 columnas): Crea estudiante + calcula niveles</li>
+                        </ol>
+                        <p class="small mt-2 mb-0"><strong>Nota:</strong> La primera fila debe ser el encabezado.</p>
+                        <p class="small mb-0"><strong>ANULADO:</strong> Si el puntaje dice "ANULADO", se marca como anulado.</p>
+                    </div>
+                    <div class="mb-3">
+                        <label for="archivoResultados" class="form-label">Seleccionar archivo Excel (.xlsx)</label>
+                        <input type="file" class="form-control" id="archivoResultados" name="archivo"
+                               accept=".xlsx,.xls" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-upload"></i> Cargar Resultados
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+===============================================================================
+📄 PASO 4: CREAR VISTA resultado-carga-masiva-resultados.html
+===============================================================================
+
+Crear el archivo:
+src/main/resources/templates/coordinador/resultado-carga-masiva-resultados.html
+
+Con este contenido:
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado Carga Masiva - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.2);
+        }
+        .resultado-tabla {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-md-block sidebar p-3">
+                <div class="text-center mb-4">
+                    <h3>UTS</h3>
+                    <p class="small">Coordinación</p>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="/coordinador/dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="/coordinador/estudiantes">
+                            <i class="bi bi-people"></i> Estudiantes
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" href="/coordinador/resultados">
+                            <i class="bi bi-file-earmark-text"></i> Resultados
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="/coordinador/informes/general">
+                            <i class="bi bi-bar-chart"></i> Informe General
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="/coordinador/informes/beneficios">
+                            <i class="bi bi-gift"></i> Informe Beneficios
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link text-danger" href="/logout">
+                            <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-md-4 py-4">
+                <h2 class="mb-4"><i class="bi bi-file-earmark-excel"></i> Resultado Carga Masiva de Resultados</h2>
+
+                <!-- Estadísticas -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-primary">
+                            <div class="card-body text-center">
+                                <h3 class="display-4 text-primary" th:text="${resultado.totalProcesados}">0</h3>
+                                <p class="text-muted mb-0">Filas Procesadas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-success">
+                            <div class="card-body text-center">
+                                <h3 class="display-4 text-success" th:text="${resultado.exitosos}">0</h3>
+                                <p class="text-muted mb-0">Resultados Creados</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-danger">
+                            <div class="card-body text-center">
+                                <h3 class="display-4 text-danger" th:text="${resultado.errores}">0</h3>
+                                <p class="text-muted mb-0">Errores</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje de resumen -->
+                <div th:if="${resultado.errores == 0 && resultado.exitosos > 0}"
+                     class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> ¡Carga completada exitosamente!
+                    Todos los resultados fueron procesados correctamente.
+                </div>
+
+                <div th:if="${resultado.errores > 0 && resultado.exitosos > 0}"
+                     class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> Carga parcialmente exitosa.
+                    Se procesaron algunos resultados pero hubo errores.
+                    Revise el detalle abajo.
+                </div>
+
+                <div th:if="${resultado.errores > 0 && resultado.exitosos == 0}"
+                     class="alert alert-danger">
+                    <i class="bi bi-x-circle"></i> No se pudo cargar ningún resultado.
+                    Revise el formato del archivo y los errores detallados abajo.
+                </div>
+
+                <!-- Detalle de la carga -->
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5><i class="bi bi-list-check"></i> Detalle de la Carga</h5>
+                    </div>
+                    <div class="card-body resultado-tabla">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Estado</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="mensaje, iterStat : ${resultado.mensajes}"
+                                    th:class="${mensaje.startsWith('✓') ? 'table-success' : 'table-danger'}">
+                                    <td th:text="${iterStat.count}">1</td>
+                                    <td>
+                                        <span th:if="${mensaje.startsWith('✓')}" class="badge bg-success">Éxito</span>
+                                        <span th:if="${mensaje.startsWith('✗')}" class="badge bg-danger">Error</span>
+                                    </td>
+                                    <td th:text="${mensaje}">Mensaje</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="mt-4">
+                    <a href="/coordinador/resultados" class="btn btn-primary">
+                        <i class="bi bi-arrow-left"></i> Volver a Resultados
+                    </a>
+                    <a href="/coordinador/informes/general" class="btn btn-info">
+                        <i class="bi bi-bar-chart"></i> Ver Informe General
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+===============================================================================
+🚀 PASO 5: PROBAR LA FUNCIONALIDAD
+===============================================================================
+
+1. Ejecutar la migración SQL (Paso 1)
+2. Reiniciar la aplicación Spring Boot
+3. Login como coordinador: coordinador1@uts.edu.co / 12345678
+4. Ir a "Resultados"
+5. Click en "Carga Masiva desde Excel"
+6. Subir uno de los archivos de prueba
+
+===============================================================================
+📊 FORMATOS SOPORTADOS (4 FORMAS)
+===============================================================================
+
+FORMATO 1: Solo resultados CON niveles (20 columnas)
+---------------------------------------------------------------------------------------
+Número de registro | Puntaje | Nivel | Comunicación Escrita | Nivel | ... | Nivel Inglés
+
+Ejemplo primera fila datos:
+EK20183007722 | 200 | Nivel 4 | 128 | Nivel 2 | ... | B1
+
+FORMATO 2: Solo resultados SIN niveles (11 columnas) - NIVELES SE CALCULAN AUTO
+---------------------------------------------------------------------------------------
+Número de registro | Puntaje | Comunicación Escrita | ... | Nivel Inglés
+
+Ejemplo primera fila datos:
+EK20183007722 | 200 | 128 | 182 | 202 | 206 | 183 | 185 | 160 | 197 | B1
+
+FORMATO 3: Estudiante + Resultados CON niveles (28 columnas)
+---------------------------------------------------------------------------------------
+Tipo Doc | Num Doc | Primer Apellido | ... | Registro | Puntaje | Nivel | ... | Nivel Inglés
+
+Ejemplo primera fila datos:
+CC | 1020345678 | BARBOSA | SUÁREZ | MARÍA | ALEJANDRA | m.suarez@random.com | 3015551111 | EK20183007722 | 200 | Nivel 4 | ... | B1
+
+FORMATO 4: Estudiante + Resultados SIN niveles (20 columnas) - NIVELES SE CALCULAN AUTO
+---------------------------------------------------------------------------------------
+Tipo Doc | Num Doc | Primer Apellido | ... | Registro | Registro | Puntaje | ... | Nivel Inglés
+
+Ejemplo primera fila datos:
+CC | 1020345678 | BARBOSA | SUÁREZ | MARÍA | ALEJANDRA | m.suarez@random.com | 3015551111 | EK20183007722 | EK20183007722 | 200 | 128 | ... | B1
+
+===============================================================================
+✨ CARACTERÍSTICAS
+===============================================================================
+
+✅ Detecta automáticamente el formato (por número de columnas)
+✅ Calcula niveles automáticamente cuando no vienen
+✅ Crea estudiantes si no existen (Formatos 3 y 4)
+✅ Valida que estudiantes existan (Formatos 1 y 2)
+✅ Maneja resultados ANULADOS
+✅ Limpia espacios en teléfonos automáticamente
+✅ Calcula incentivos automáticamente
+✅ Reporte detallado línea por línea
+✅ Estadísticas visuales
+
+===============================================================================
+⚠️ NOTAS IMPORTANTES
+===============================================================================
+
+- La primera fila SIEMPRE debe ser el encabezado
+- Los teléfonos con espacios se limpian automáticamente
+- Si el puntaje dice "ANULADO", se marca como anulado
+- Los niveles se calculan según: 0-135=Nivel 1, 136-150=Nivel 2, 151-170=Nivel 3, 171+=Nivel 4
+- El sistema valida que el estudiante exista antes de crear resultados (Formatos 1 y 2)
+- El sistema crea el estudiante si no existe (Formatos 3 y 4)
+
+===============================================================================
+🎓 ¡TODO LISTO PARA TU PROYECTO!
+===============================================================================
+
+Con esta funcionalidad el sistema queda completamente profesional y listo para
+tu presentación. El profesor va a quedar impresionado con:
+
+✅ Carga masiva inteligente (4 formatos diferentes)
+✅ Detección automática de formato
+✅ Cálculo automático de niveles
+✅ Manejo de resultados anulados
+✅ Creación automática de estudiantes
+✅ Validaciones robustas
+✅ Reportes detallados
+
+¡Mucho éxito en tu parcial! 🎉

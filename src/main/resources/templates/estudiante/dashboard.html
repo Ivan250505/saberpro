@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Estudiante - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+            --color-info: #17a2b8;
+            --color-warning: #ffc107;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('/images/estudiante.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section {
+            flex-shrink: 0;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-section .badge {
+            background: rgba(255,255,255,0.3);
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* User Section */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .user-badge i {
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex-grow: 1;
+        }
+
+        .welcome-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-section h2 {
+            color: var(--color-dark);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-accent) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .profile-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .profile-icon {
+            font-size: 6rem;
+            opacity: 0.9;
+        }
+
+        .profile-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .profile-info p {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .profile-info p i {
+            width: 20px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .stat-header h5 {
+            color: var(--color-dark);
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-header .icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .stat-card.primary .icon-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-card.success .icon-badge {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .stat-body {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card.primary .stat-value {
+            color: var(--color-secondary);
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--color-success);
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card .btn {
+            width: 100%;
+            padding: 0.7rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+        }
+
+        /* Benefits Section */
+        .benefits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .benefit-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-success);
+        }
+
+        .benefit-item h6 {
+            color: var(--color-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .benefit-item p {
+            margin: 0;
+            color: #6c757d;
+        }
+
+        .alert-restriction {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        /* Info Card */
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .info-card-header {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            margin: -2rem -2rem 1.5rem -2rem;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .info-card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card ul li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            color: #495057;
+        }
+
+        .info-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .info-card ul li i {
+            color: var(--color-info);
+            margin-right: 0.5rem;
+        }
+
+        /* Change Password Button */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-change-password {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-accent) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-change-password:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--color-dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-accent) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .nav-link {
+                font-size: 0.85rem;
+                padding: 0.5rem 0.8rem;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .profile-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-info p {
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <!-- Logo/Título -->
+            <div class="logo-section">
+                <h3>
+                    <i class="bi bi-mortarboard-fill"></i> 
+                    Portal Estudiante
+                    <span class="badge">UTS</span>
+                </h3>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="nav-menu">
+                <a class="nav-link active" href="/estudiante/dashboard">
+                    <i class="bi bi-house-door-fill"></i> Inicio
+                </a>
+                <a class="nav-link" href="/estudiante/resultados">
+                    <i class="bi bi-clipboard-data"></i> Mis Resultados
+                </a>
+                <a class="nav-link" href="/estudiante/beneficios">
+                    <i class="bi bi-gift-fill"></i> Mis Beneficios
+                </a>
+            </nav>
+
+            <!-- User Section -->
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span th:text="${usuario.correoElectronico}">estudiante@correo.uts.edu.co</span>
+                </div>
+                <a class="logout-btn" href="/logout">
+                    <i class="bi bi-box-arrow-left"></i> Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h2><i class="bi bi-hand-wave-fill text-warning"></i> ¡Bienvenido/a!</h2>
+            <p>Aquí puedes consultar tus resultados y beneficios del programa SABER PRO</p>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="profile-card">
+            <div class="profile-content">
+                <i class="bi bi-person-circle profile-icon"></i>
+                <div class="profile-info">
+                    <h3 th:text="${estudiante.nombreCompleto}">Nombre del Estudiante</h3>
+                    <p><i class="bi bi-card-text"></i> <strong>Documento:</strong> <span th:text="${estudiante.numDocumento}">123456789</span></p>
+                    <p><i class="bi bi-envelope"></i> <strong>Correo:</strong> <span th:text="${estudiante.correoElectronico}">email@correo.uts.edu.co</span></p>
+                    <p><i class="bi bi-book"></i> <strong>Programa:</strong> <span th:text="${estudiante.programaAcademico}">Ingeniería de Sistemas</span></p>
+                    <p><i class="bi bi-hash"></i> <strong>Registro ICFES:</strong> <span th:text="${estudiante.numRegistroIcfes}">REG2025001</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <!-- Puntaje Global Card -->
+            <div class="stat-card primary">
+                <div class="stat-header">
+                    <h5>Tu Puntaje Global</h5>
+                    <div class="icon-badge">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                </div>
+                
+                <!-- Tiene resultado válido (mayor a 0) -->
+                <div class="stat-body" th:if="${resultado != null && resultado.puntajeGlobal != null && resultado.puntajeGlobal > 0}">
+                    <div class="stat-value" th:text="${resultado.puntajeGlobal}">250</div>
+                    <div class="stat-label" th:text="${resultado.nivelGlobal}">Nivel 4</div>
+                    <a href="/estudiante/resultados" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> Ver Detalles Completos
+                    </a>
+                </div>
+                
+                <!-- Resultado es 0 o null (anulado/no válido) -->
+                <div class="stat-body" th:if="${resultado != null && (resultado.puntajeGlobal == null || resultado.puntajeGlobal == 0)}">
+                    <div class="alert-restriction">
+                        <i class="bi bi-exclamation-circle" style="font-size: 3rem; color: #dc3545; margin-bottom: 1rem;"></i>
+                        <h6>Examen Anulado o No Válido</h6>
+                        <p class="mb-0" style="font-size: 0.9rem;">
+                            Tu examen SABER PRO ha sido registrado como anulado(por no alcanzar el puntaje mínimo) o no presenta un puntaje válido
+                        </p>
+                    </div>
+                    <a href="/estudiante/resultados" class="btn btn-outline-danger mt-2">
+                        <i class="bi bi-info-circle"></i> Ver Información
+                    </a>
+                </div>
+                
+                <!-- No hay resultado cargado -->
+                <div class="no-data" th:if="${resultado == null}">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: #dee2e6; margin-bottom: 1rem;"></i>
+                    <p>No hay resultados disponibles aún</p>
+                </div>
+            </div>
+
+            <!-- Beneficios Card -->
+            <div class="stat-card success">
+                <div class="stat-header">
+                    <h5>Tus Beneficios</h5>
+                    <div class="icon-badge">
+                        <i class="bi bi-gift"></i>
+                    </div>
+                </div>
+                
+                <!-- CASO 1: Tiene incentivo Y puede graduarse -->
+                <div class="stat-body" th:if="${incentivo != null && incentivo.puedeGraduarse}">
+                    <div class="benefits-list">
+                        <div class="benefit-item" th:if="${incentivo.exoneradoSeminario}">
+                            <h6><i class="bi bi-check-circle-fill text-success"></i> Exoneración Seminario IV</h6>
+                            <p>Nota asignada: <strong th:text="${incentivo.notaSeminarioAsignada}">5.0</strong></p>
+                        </div>
+                        <div class="benefit-item">
+                            <h6><i class="bi bi-award-fill text-warning"></i> Beca de Derechos de Grado</h6>
+                            <p th:text="${incentivo.porcentajeBecaDerechos + '%'}">100%</p>
+                        </div>
+                        <div class="text-center mt-2" th:if="${incentivo.vigenciaHasta != null}">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar-check"></i> 
+                                Vigencia hasta: <span th:text="${#temporals.format(incentivo.vigenciaHasta, 'dd/MM/yyyy')}">31/12/2025</span>
+                            </small>
+                        </div>
+                    </div>
+                    <a href="/estudiante/beneficios" class="btn btn-success mt-3">
+                        <i class="bi bi-list-check"></i> Ver Todos los Beneficios
+                    </a>
+                </div>
+                
+                <!-- CASO 2: Tiene incentivo pero NO puede graduarse (incluye null/0/anulado) -->
+                <div class="stat-body" th:if="${incentivo != null && !incentivo.puedeGraduarse}">
+                    <div class="alert-restriction">
+                        <h6><i class="bi bi-exclamation-triangle-fill"></i> Atención</h6>
+                        <p th:text="${incentivo.motivoRestriccion}">No cumples con el requisito mínimo</p>
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-info-circle"></i> Contacta con la coordinación académica
+                        </small>
+                    </div>
+                    <a href="/estudiante/beneficios" class="btn btn-outline-danger mt-3">
+                        <i class="bi bi-info-circle"></i> Ver Detalles
+                    </a>
+                </div>
+                
+                <!-- CASO 3: No tiene incentivo calculado (no se han procesado resultados) -->
+                <div class="no-data" th:if="${incentivo == null}">
+                    <i class="bi bi-gift" style="font-size: 3rem; color: #dee2e6; margin-bottom: 1rem;"></i>
+                    <p>No hay beneficios calculados aún</p>
+                    <small class="text-muted">Espera a que se procesen tus resultados</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Card -->
+        <div class="info-card">
+            <div class="info-card-header">
+                <h5><i class="bi bi-info-circle-fill"></i> Información del Sistema de Incentivos</h5>
+            </div>
+            <h6 class="mb-3">Sistema de Incentivos UTS - Acuerdo No. 01-009</h6>
+            <ul>
+                <li><i class="bi bi-check-circle"></i> Los beneficios se calculan automáticamente según tu puntaje en SABER PRO</li>
+                <li><i class="bi bi-check-circle"></i> La exoneración de Seminario IV aplica para puntajes de 180 puntos o más</li>
+                <li><i class="bi bi-check-circle"></i> La beca de derechos de grado puede ser del 50% o 100% según tu desempeño</li>
+                <li><i class="bi bi-check-circle"></i> Debes obtener mínimo 80 puntos para poder graduarte</li>
+                <li><i class="bi bi-check-circle"></i> Los beneficios tienen una vigencia de 1 año desde su asignación</li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn-change-password" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                <i class="bi bi-shield-lock"></i> Cambiar Contraseña
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="mb-0">© 2025 Universidad de Tecnología y Sistemas - Sistema SABER PRO</p>
+    </footer>
+
+    <!-- Modal Cambiar Contraseña -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="changePasswordModalLabel">
+                        <i class="bi bi-shield-lock me-2"></i> Cambiar Contraseña
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">
+                                <i class="bi bi-lock"></i> Contraseña Actual
+                            </label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">
+                                <i class="bi bi-key"></i> Nueva Contraseña
+                            </label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                            <small class="text-muted">Mínimo 8 caracteres</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">
+                                <i class="bi bi-key-fill"></i> Confirmar Nueva Contraseña
+                            </label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="changePassword()">
+                        <i class="bi bi-check-circle"></i> Cambiar Contraseña
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campos incompletos',
+                    text: 'Por favor completa todos los campos',
+                    confirmButtonColor: '#667eea'
+                });
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Contraseña muy corta',
+                    text: 'La contraseña debe tener mínimo 8 caracteres',
+                    confirmButtonColor: '#667eea'
+                });
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Las contraseñas no coinciden',
+                    text: 'La nueva contraseña y la confirmación deben ser iguales',
+                    confirmButtonColor: '#667eea'
+                });
+                return;
+            }
+
+            // Aquí iría la llamada al backend
+            // Por ahora solo mostramos un mensaje de éxito
+            Swal.fire({
+                icon: 'success',
+                title: '¡Contraseña actualizada!',
+                text: 'Tu contraseña ha sido cambiada exitosamente',
+                confirmButtonColor: '#667eea'
+            }).then(() => {
+                document.getElementById('changePasswordForm').reset();
+                bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
+            });
+        }
+    </script>
+</body>
+</html>

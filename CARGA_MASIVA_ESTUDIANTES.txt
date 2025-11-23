@@ -1,0 +1,220 @@
+===============================================================================
+📊 CARGA MASIVA DE ESTUDIANTES DESDE EXCEL
+===============================================================================
+
+✅ FUNCIONALIDAD AGREGADA AL SISTEMA SABER PRO UTS
+
+===============================================================================
+🎯 ¿QUÉ ES LA CARGA MASIVA?
+===============================================================================
+
+Permite al COORDINADOR cargar múltiples estudiantes al sistema de una sola vez
+mediante un archivo Excel, sin tener que ingresarlos uno por uno.
+
+===============================================================================
+📋 FORMATO DEL ARCHIVO EXCEL
+===============================================================================
+
+El archivo debe ser .xlsx (Excel) y tener las siguientes columnas EN ORDEN:
+
+COLUMNA 1: Tipo de documento
+   Valores permitidos: CC, CE, TI, PAS
+   Ejemplo: CC
+
+COLUMNA 2: Número de documento
+   Valor numérico o texto
+   Ejemplo: 1098765432
+
+COLUMNA 3: Primer apellido
+   Ejemplo: Pérez
+
+COLUMNA 4: Segundo apellido (puede estar vacío)
+   Ejemplo: Gómez
+
+COLUMNA 5: Primer nombre
+   Ejemplo: Juan
+
+COLUMNA 6: Segundo nombre (puede estar vacío)
+   Ejemplo: Carlos
+
+COLUMNA 7: Correo electrónico
+   Debe ser válido
+   Ejemplo: juan.perez@correo.uts.edu.co
+
+COLUMNA 8: Número de teléfono (puede estar vacío)
+   Ejemplo: 3201234567
+
+COLUMNA 9: Número de registro ICFES
+   Debe ser único
+   Ejemplo: REG2025001
+
+IMPORTANTE:
+✅ La PRIMERA FILA debe ser el encabezado (nombres de columnas)
+✅ Los datos comienzan desde la FILA 2
+✅ Todas las columnas obligatorias deben tener valor
+
+===============================================================================
+📝 EJEMPLO DE ARCHIVO EXCEL
+===============================================================================
+
+Fila 1 (Encabezado):
+┌──────────────┬─────────────┬───────────────┬────────────────┬──────────────┬───────────────┬──────────────────────────────┬──────────────┬────────────────────┐
+│ Tipo Doc     │ Num Doc     │ Primer Apell  │ Segundo Apell  │ Primer Nom   │ Segundo Nom   │ Correo                       │ Teléfono     │ Registro ICFES     │
+├──────────────┼─────────────┼───────────────┼────────────────┼──────────────┼───────────────┼──────────────────────────────┼──────────────┼────────────────────┤
+│ CC           │ 1098765437  │ Ramírez       │ Torres         │ Pedro        │ José          │ pedro.ramirez@correo.uts.edu.co│ 3157894561 │ REG2025006         │
+│ CC           │ 1098765438  │ Sánchez       │ López          │ Diana        │ Carolina      │ diana.sanchez@correo.uts.edu.co│ 3209876543 │ REG2025007         │
+│ CE           │ 2345678901  │ González      │                │ Miguel       │ Ángel         │ miguel.gonzalez@correo.uts.edu.co│ 3112345678│ REG2025008         │
+│ CC           │ 1098765439  │ Martínez      │ Díaz           │ Laura        │ Valentina     │ laura.martinez@correo.uts.edu.co│ 3158765432 │ REG2025009         │
+│ TI           │ 1098765440  │ Rojas         │ Vargas         │ Andrés       │ Felipe        │ andres.rojas@correo.uts.edu.co │ 3201122334 │ REG2025010         │
+└──────────────┴─────────────┴───────────────┴────────────────┴──────────────┴───────────────┴──────────────────────────────┴──────────────┴────────────────────┘
+
+===============================================================================
+🚀 CÓMO USAR LA CARGA MASIVA
+===============================================================================
+
+1. PREPARAR EL EXCEL:
+   - Abrir Microsoft Excel o Google Sheets
+   - Crear un archivo nuevo
+   - Agregar el encabezado en la fila 1
+   - Llenar los datos desde la fila 2 en adelante
+   - Guardar como .xlsx
+
+2. INGRESAR AL SISTEMA:
+   - Login como COORDINADOR
+   - Ir a "Estudiantes"
+
+3. CARGAR EL ARCHIVO:
+   - Click en botón "Carga Masiva desde Excel" (verde)
+   - Se abrirá un modal con instrucciones
+   - Click en "Seleccionar archivo"
+   - Elegir el archivo .xlsx
+   - Click en "Cargar Estudiantes"
+
+4. VER RESULTADOS:
+   - El sistema procesará el archivo
+   - Mostrará cuántos estudiantes se crearon
+   - Mostrará errores si los hay
+   - Detalle línea por línea del resultado
+
+===============================================================================
+✅ QUÉ HACE EL SISTEMA AUTOMÁTICAMENTE
+===============================================================================
+
+Para cada estudiante en el Excel:
+
+1. ✅ Crea el registro del estudiante en la tabla "estudiante"
+2. ✅ Crea automáticamente un USUARIO para login
+3. ✅ Usuario: correo electrónico del estudiante
+4. ✅ Password: número de documento del estudiante
+5. ✅ Rol: ESTUDIANTE
+
+El estudiante podrá hacer login inmediatamente con:
+   - Usuario: su correo electrónico
+   - Contraseña: su número de documento
+
+===============================================================================
+⚠️ VALIDACIONES QUE HACE EL SISTEMA
+===============================================================================
+
+El sistema valida que:
+✅ El número de documento no esté duplicado
+✅ El correo electrónico no esté duplicado
+✅ El número de registro ICFES no esté duplicado
+✅ Los campos obligatorios tengan valor
+✅ El tipo de documento sea válido (CC, CE, TI, PAS)
+
+Si encuentra errores:
+❌ NO crea ese estudiante
+❌ Muestra el error específico
+✅ Continúa con los demás estudiantes
+
+===============================================================================
+📊 RESULTADO DE LA CARGA
+===============================================================================
+
+Después de cargar el archivo, verás:
+
+1. ESTADÍSTICAS:
+   - Total de filas procesadas
+   - Estudiantes creados exitosamente
+   - Errores encontrados
+
+2. DETALLE LÍNEA POR LÍNEA:
+   - ✓ Marca verde = Estudiante creado exitosamente
+   - ✗ Marca roja = Error (con descripción del problema)
+
+3. LISTA DE TODOS LOS ESTUDIANTES:
+   - Link para ver todos los estudiantes registrados
+
+===============================================================================
+💡 TIPS Y RECOMENDACIONES
+===============================================================================
+
+✅ Usa el formato EXACTO del ejemplo
+✅ No dejes filas vacías entre estudiantes
+✅ Verifica que los correos sean únicos
+✅ Verifica que los documentos sean únicos
+✅ Verifica que los registros ICFES sean únicos
+✅ Usa un correo institucional de la UTS (@correo.uts.edu.co)
+✅ Si un campo es opcional y no tienes dato, déjalo vacío (no pongas N/A)
+
+===============================================================================
+🎯 EJEMPLO COMPLETO PARA COPIAR
+===============================================================================
+
+Puedes copiar esto directamente a Excel:
+
+Tipo Doc	Num Doc	    Primer Apell	Segundo Apell	Primer Nom	Segundo Nom	Correo	                                Teléfono	Registro ICFES
+CC	        1098765437	Ramírez	        Torres	        Pedro	    José	    pedro.ramirez@correo.uts.edu.co	    3157894561	REG2025006
+CC	        1098765438	Sánchez	        López	        Diana	    Carolina	diana.sanchez@correo.uts.edu.co	    3209876543	REG2025007
+CE	        2345678901	González		                Miguel	    Ángel	    miguel.gonzalez@correo.uts.edu.co	3112345678	REG2025008
+CC	        1098765439	Martínez	    Díaz	        Laura	    Valentina	laura.martinez@correo.uts.edu.co	3158765432	REG2025009
+TI	        1098765440	Rojas	        Vargas	        Andrés	    Felipe	    andres.rojas@correo.uts.edu.co	    3201122334	REG2025010
+
+===============================================================================
+🔧 SOLUCIÓN DE PROBLEMAS
+===============================================================================
+
+PROBLEMA: "Error al procesar el archivo"
+SOLUCIÓN: Verifica que el archivo sea .xlsx y no esté corrupto
+
+PROBLEMA: "Número de documento es obligatorio"
+SOLUCIÓN: Verifica que la columna 2 tenga valor en todas las filas
+
+PROBLEMA: "Ya existe un estudiante con ese correo"
+SOLUCIÓN: Ese estudiante ya fue creado previamente
+
+PROBLEMA: "Ya existe un estudiante con ese documento"
+SOLUCIÓN: Ese estudiante ya existe, no se puede duplicar
+
+PROBLEMA: "Error en la fila X"
+SOLUCIÓN: Revisa el mensaje específico del error en esa fila
+
+===============================================================================
+📁 ARCHIVOS RELACIONADOS
+===============================================================================
+
+Código fuente creado:
+✅ CargaMasivaService.java - Servicio para procesar Excel
+✅ CoordinadorController.java - Endpoint /estudiantes/carga-masiva
+✅ estudiantes.html - Botón de carga masiva agregado
+✅ resultado-carga-masiva.html - Vista de resultados
+
+Dependencia agregada:
+✅ Apache POI 5.2.5 (para leer archivos Excel)
+
+===============================================================================
+✅ TODO LISTO PARA USAR
+===============================================================================
+
+La funcionalidad de carga masiva está 100% implementada y lista para usar.
+
+El coordinador ahora puede:
+✅ Cargar 10, 50, 100 o más estudiantes en segundos
+✅ Ver resultados detallados de la carga
+✅ Identificar errores específicos
+✅ Ahorrar tiempo en el registro manual
+
+¡MUCHO MÁS REALISTA Y PROFESIONAL! 🚀
+
+===============================================================================

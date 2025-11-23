@@ -1,0 +1,368 @@
+/* Colores principales inspirados en UTS */
+:root {
+    --color-primary: #a4c639;
+    --color-primary-dark: #8fb32a;
+    --color-secondary: #6d9e1f;
+    --color-accent: #c8d96f;
+    --color-light-green: #e8f5d0;
+    --color-dark: #2d5016;
+    --color-gray: #6c757d;
+    --color-light: #f8f9fa;
+    --color-white: #ffffff;
+    --color-danger: #dc3545;
+}
+
+/* Reset y estilos base */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--color-light);
+    background-image: url('/images/estudiante.jpg');
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar personalizada */
+.navbar-custom {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 1rem 0;
+}
+
+.navbar-custom .navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.brand-uts {
+    background-color: var(--color-white);
+    color: var(--color-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 5px;
+    margin-right: 0.5rem;
+    font-weight: 800;
+}
+
+.navbar-custom .nav-link {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    margin: 0 0.25rem;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.navbar-custom .nav-link:hover {
+    color: var(--color-white);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.navbar-custom .nav-link.active {
+    color: var(--color-white);
+    background-color: rgba(255, 255, 255, 0.25);
+    font-weight: 600;
+}
+
+.badge-user {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--color-white);
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 500;
+}
+
+.btn-logout {
+    background-color: rgba(220, 53, 69, 0.9);
+    color: var(--color-white);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-logout:hover {
+    background-color: #c82333;
+    color: var(--color-white);
+    transform: translateY(-2px);
+}
+
+/* Contenedor principal */
+.main-container {
+    min-height: calc(100vh - 76px);
+    padding-top: 2rem;
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    color: var(--color-dark);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: var(--color-gray);
+    font-size: 1.1rem;
+}
+
+/* Tarjetas de características */
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-feature {
+    background: linear-gradient(135deg, var(--color-white) 0%, var(--color-light) 100%);
+    position: relative;
+}
+
+.card-feature::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+}
+
+.card-coordinadores::before {
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+}
+
+.card-config::before {
+    background: linear-gradient(90deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+}
+
+.card-sistema::before {
+    background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-primary-dark) 100%);
+}
+
+.card-feature .card-body {
+    padding: 2rem;
+    text-align: center;
+}
+
+.icon-wrapper {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(164, 198, 57, 0.3);
+}
+
+.icon-wrapper i {
+    font-size: 2rem;
+    color: var(--color-white);
+}
+
+.card-feature .card-title {
+    color: var(--color-gray);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.card-feature .card-value {
+    color: var(--color-dark);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.card-feature .card-note {
+    color: var(--color-gray);
+    font-style: italic;
+}
+
+.btn-card {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-card:hover {
+    background-color: var(--color-primary-dark);
+    color: var(--color-white);
+    transform: scale(1.05);
+}
+
+/* Tarjeta de información */
+.card-info {
+    background: var(--color-white);
+    margin-top: 2rem;
+}
+
+.card-info .card-header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: var(--color-white);
+    padding: 1.25rem;
+    border-radius: 15px 15px 0 0;
+    border: none;
+}
+
+.card-info .card-header h5 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+.card-info .card-body {
+    padding: 2rem;
+}
+
+.section-title {
+    color: var(--color-dark);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.features-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.features-list li {
+    padding: 0.75rem 0;
+    padding-left: 2rem;
+    position: relative;
+    color: var(--color-gray);
+    line-height: 1.6;
+}
+
+.features-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--color-primary);
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.divider {
+    border-top: 2px solid var(--color-light-green);
+    margin: 2rem 0;
+}
+
+/* Tabla personalizada */
+.table-custom {
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: var(--color-white);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.table-custom thead {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+}
+
+.table-custom thead th {
+    color: var(--color-white);
+    font-weight: 600;
+    padding: 1rem;
+    border: none;
+    text-align: center;
+}
+
+.table-custom tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-light-green);
+    text-align: center;
+}
+
+.table-custom tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-custom tbody tr:hover {
+    background-color: var(--color-light-green);
+}
+
+.row-danger {
+    background-color: rgba(220, 53, 69, 0.05);
+}
+
+.row-danger:hover {
+    background-color: rgba(220, 53, 69, 0.1) !important;
+}
+
+/* Badges para tabla */
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.badge-nota {
+    background-color: var(--color-accent);
+    color: var(--color-dark);
+}
+
+.badge-nota-max {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.badge-beca-0 {
+    background-color: var(--color-gray);
+    color: var(--color-white);
+}
+
+.badge-beca-50 {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+}
+
+.badge-beca-100 {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.badge-danger {
+    background-color: var(--color-danger);
+    color: var(--color-white);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 1.8rem;
+    }
+    
+    .card-feature .card-value {
+        font-size: 1.5rem;
+    }
+    
+    .icon-wrapper {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .icon-wrapper i {
+        font-size: 1.5rem;
+    }
+}

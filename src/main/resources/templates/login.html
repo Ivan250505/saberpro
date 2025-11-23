@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+                /* Colores principales UTS */
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+        }
+
+        /* Reset y estilos base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            background-image: url('/images/admin2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+/*
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v6h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }*/
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-container .row {
+            width: 80%;
+            max-width: 1400px;
+            background: var(--color-white);
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            min-height: 650px;
+        }
+
+        /* Sección Izquierda - Información */
+        .left-section {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 4rem;
+            color: var(--color-white);
+        }
+
+        .left-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .info-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .brand-section {
+            margin-bottom: 3rem;
+        }
+
+        .uts-logo {
+            display: inline-block;
+            background-color: var(--color-white);
+            color: var(--color-primary);
+            font-size: 3rem;
+            font-weight: 900;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            letter-spacing: 2px;
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-tagline {
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-style: italic;
+            color: var(--color-accent);
+            margin-bottom: 2rem;
+        }
+
+        .system-info {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .info-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .info-description {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .feature-item i {
+            font-size: 1.5rem;
+            color: var(--color-accent);
+        }
+
+        /* Sección Derecha - Login */
+        .right-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            background-color: var(--color-white);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .login-icon {
+            font-size: 4rem;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--color-light-green) 0%, var(--color-accent) 100%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 8px 20px rgba(164, 198, 57, 0.3);
+        }
+
+        .login-title {
+            color: var(--color-dark);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--color-gray);
+            font-size: 1rem;
+        }
+
+        /* Alertas personalizadas */
+        .custom-alert {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success.custom-alert {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--color-success);
+            border-left: 4px solid var(--color-success);
+        }
+
+        .alert-danger.custom-alert {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--color-danger);
+            border-left: 4px solid var(--color-danger);
+        }
+
+        /* Formulario */
+        .custom-label {
+            color: var(--color-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .custom-label i {
+            color: var(--color-primary);
+        }
+
+        .input-group {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .input-icon {
+            background-color: var(--color-light-green);
+            border: 1px solid var(--color-accent);
+            border-right: none;
+            color: var(--color-primary);
+            font-size: 1.2rem;
+        }
+
+        .custom-input {
+            border: 1px solid var(--color-accent);
+            border-left: none;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .custom-input:focus {
+            box-shadow: 0 0 0 0.2rem rgba(164, 198, 57, 0.25);
+            border-color: var(--color-primary);
+        }
+
+        .custom-input::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-text {
+            display: flex;
+            align-items: center;
+            color: var(--color-gray);
+            font-size: 0.875rem;
+        }
+
+        /* Botón de login */
+        .btn-login {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--color-white);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(164, 198, 57, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-dark) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(164, 198, 57, 0.5);
+            color: var(--color-white);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Footer del login */
+        .login-footer {
+            margin-top: 2rem;
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--color-light-green);
+        }
+
+        .footer-text {
+            color: var(--color-gray);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .footer-text i {
+            color: var(--color-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .left-section {
+                display: none;
+            }
+            
+            .login-container .row {
+                max-width: 600px;
+            }
+            
+            .right-section {
+                padding: 3rem 2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .login-container {
+                padding: 1rem;
+            }
+            
+            .right-section {
+                padding: 2rem 1.5rem;
+            }
+            
+            .login-title {
+                font-size: 1.5rem;
+            }
+            
+            .login-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 3rem;
+            }
+            
+            .btn-login {
+                font-size: 1rem;
+                padding: 0.875rem;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .info-content {
+            animation: fadeInUp 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="row g-0 h-100">
+            <!-- Sección Izquierda - Información -->
+            <div class="col-lg-6 left-section">
+                <div class="info-content">
+                    <div class="brand-section">
+                        <div class="uts-logo">UTS</div>
+                        <h1 class="brand-title">Unidades Tecnológicas<br>de Santander</h1>
+                        <div class="brand-tagline">¡Lo hacemos posible!</div>
+                    </div>
+                    
+                    <div class="system-info">
+                        <h2 class="info-title">Sistema de Gestión SABER PRO</h2>
+                        <p class="info-description">
+                            Plataforma integral para la administración y seguimiento de resultados 
+                            de las pruebas SABER PRO. Gestiona incentivos académicos según el 
+                            Acuerdo No. 01-009.
+                        </p>
+                        
+                        <div class="features-list">
+                            <div class="feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Gestión de resultados académicos</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Administración de incentivos</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Seguimiento en tiempo real</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección Derecha - Formulario Login -->
+            <div class="col-lg-6 right-section">
+                <div class="login-card">
+                    <div class="login-header">
+                        <i class="bi bi-shield-lock login-icon"></i>
+                        <h3 class="login-title">Iniciar Sesión</h3>
+                        <p class="login-subtitle">Ingresa tus credenciales para acceder</p>
+                    </div>
+
+                    <div th:if="${param.logout}" class="alert alert-success custom-alert" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Sesión cerrada exitosamente
+                    </div>
+
+                    <div th:if="${error}" class="alert alert-danger custom-alert" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${error}">Error de autenticación</span>
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-4">
+                            <label for="correo" class="form-label custom-label">
+                                <i class="bi bi-envelope-fill me-2"></i>Correo Institucional
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon">
+                                    <i class="bi bi-person-circle"></i>
+                                </span>
+                                <input type="email" class="form-control custom-input" id="correo" name="correo"
+                                       placeholder="correo@uts.edu.co" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label custom-label">
+                                <i class="bi bi-key-fill me-2"></i>Contraseña
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                                <input type="password" class="form-control custom-input" id="password" name="password"
+                                       placeholder="Ingresa tu contraseña" required>
+                            </div>
+                            <small class="form-text text-muted mt-2">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Estudiantes: usar número de documento
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-login w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Acceder al Sistema
+                        </button>
+                    </form>
+
+                    <div class="login-footer">
+                        <p class="footer-text">
+                            <i class="bi bi-shield-check me-2"></i>
+                            Acceso seguro y protegido
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

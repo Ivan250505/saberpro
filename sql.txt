@@ -1,0 +1,480 @@
+-- ============================================================================
+-- SISTEMA DE GESTION Y SEGUIMIENTO DE EXAMENES SABER PRO - UTS
+-- Base de Datos MySQL
+-- ============================================================================
+-- INSTRUCCIONES: Copiar y pegar todo este contenido en MySQL Workbench o CLI
+-- ============================================================================
+
+-- Eliminar base de datos si existe (CUIDADO: esto borra todos los datos)
+DROP DATABASE IF EXISTS saber_pro_uts;
+
+-- Crear base de datos
+CREATE DATABASE saber_pro_uts CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+
+-- Usar la base de datos
+USE saber_pro_uts;
+
+-- ============================================================================
+-- TABLA 1: CONFIGURACION_INCENTIVO
+-- Almacena los rangos de puntaje y beneficios según Acuerdo No. 01-009
+-- ============================================================================
+CREATE TABLE configuracion_incentivo (
+    id_configuracion INT AUTO_INCREMENT PRIMARY KEY,
+    puntaje_minimo INT NOT NULL,
+    puntaje_maximo INT NOT NULL,
+    nota_asignada DECIMAL(2,1) NOT NULL,
+    porcentaje_beca_derechos INT NOT NULL,
+    descripcion VARCHAR(255),
+    activo BOOLEAN DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_puntaje_min CHECK (puntaje_minimo >= 0 AND puntaje_minimo <= 300),
+    CONSTRAINT chk_puntaje_max CHECK (puntaje_maximo >= 0 AND puntaje_maximo <= 300),
+    CONSTRAINT chk_nota CHECK (nota_asignada >= 0.0 AND nota_asignada <= 5.0),
+    CONSTRAINT chk_beca CHECK (porcentaje_beca_derechos >= 0 AND porcentaje_beca_derechos <= 100)
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- TABLA 2: USUARIO
+-- Almacena credenciales de acceso para Admin, Coordinadores y Estudiantes
+-- ============================================================================
+CREATE TABLE usuario (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    correo_electronico VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    rol ENUM('ADMIN', 'COORDINADOR', 'ESTUDIANTE') NOT NULL,
+    activo BOOLEAN DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_ultimo_acceso TIMESTAMP NULL,
+    CONSTRAINT chk_correo CHECK (correo_electronico LIKE '%@%')
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- TABLA 3: ESTUDIANTE
+-- Almacena información personal de los estudiantes
+-- ============================================================================
+CREATE TABLE estudiante (
+    num_documento VARCHAR(20) PRIMARY KEY,
+    tipo_documento ENUM('CC', 'CE', 'TI', 'PAS') DEFAULT 'CC',
+    primer_apellido VARCHAR(50) NOT NULL,
+    segundo_apellido VARCHAR(50),
+    primer_nombre VARCHAR(50) NOT NULL,
+    segundo_nombre VARCHAR(50),
+    correo_electronico VARCHAR(100) NOT NULL UNIQUE,
+    num_telefono VARCHAR(15),
+    num_registro_icfes VARCHAR(50) NOT NULL UNIQUE,
+    propuesta_tg_aprobada BOOLEAN DEFAULT FALSE,
+    programa_academico VARCHAR(100),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (correo_electronico) REFERENCES usuario(correo_electronico) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_telefono CHECK (num_telefono REGEXP '^[0-9]{7,15}$' OR num_telefono IS NULL)
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- TABLA 4: RESULTADO_SABER_PRO
+-- Almacena los puntajes y niveles de todas las competencias evaluadas
+-- ============================================================================
+CREATE TABLE resultado_saber_pro (
+    id_resultado INT AUTO_INCREMENT PRIMARY KEY,
+    num_registro_icfes VARCHAR(50) NOT NULL UNIQUE,
+
+    -- Puntaje y Nivel Global
+    puntaje_global INT NOT NULL,
+    nivel_global VARCHAR(10) NOT NULL,
+
+    -- Comunicación Escrita
+    puntaje_comunicacion_escrita INT NOT NULL,
+    nivel_comunicacion_escrita VARCHAR(10) NOT NULL,
+
+    -- Razonamiento Cuantitativo
+    puntaje_razonamiento_cuantitativo INT NOT NULL,
+    nivel_razonamiento_cuantitativo VARCHAR(10) NOT NULL,
+
+    -- Lectura Crítica
+    puntaje_lectura_critica INT NOT NULL,
+    nivel_lectura_critica VARCHAR(10) NOT NULL,
+
+    -- Competencias Ciudadanas
+    puntaje_competencias_ciudadanas INT NOT NULL,
+    nivel_competencias_ciudadanas VARCHAR(10) NOT NULL,
+
+    -- Inglés
+    puntaje_ingles INT NOT NULL,
+    nivel_ingles VARCHAR(5) NOT NULL,
+
+    -- Fechas de control
+    fecha_presentacion DATE,
+    fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    -- Relaciones
+    FOREIGN KEY (num_registro_icfes) REFERENCES estudiante(num_registro_icfes) ON DELETE CASCADE ON UPDATE CASCADE,
+
+    -- Validaciones
+    CONSTRAINT chk_puntaje_global CHECK (puntaje_global >= 0 AND puntaje_global <= 300),
+    CONSTRAINT chk_nivel_global CHECK (nivel_global IN ('Nivel 1', 'Nivel 2', 'Nivel 3', 'Nivel 4')),
+    CONSTRAINT chk_puntaje_com_escrita CHECK (puntaje_comunicacion_escrita >= 0 AND puntaje_comunicacion_escrita <= 300),
+    CONSTRAINT chk_puntaje_razon_cuant CHECK (puntaje_razonamiento_cuantitativo >= 0 AND puntaje_razonamiento_cuantitativo <= 300),
+    CONSTRAINT chk_puntaje_lectura CHECK (puntaje_lectura_critica >= 0 AND puntaje_lectura_critica <= 300),
+    CONSTRAINT chk_puntaje_comp_ciud CHECK (puntaje_competencias_ciudadanas >= 0 AND puntaje_competencias_ciudadanas <= 300),
+    CONSTRAINT chk_puntaje_ingles CHECK (puntaje_ingles >= 0 AND puntaje_ingles <= 300),
+    CONSTRAINT chk_nivel_ingles CHECK (nivel_ingles IN ('A-', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'))
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- TABLA 5: INCENTIVO_UTS
+-- Almacena los beneficios calculados automáticamente según el Acuerdo 01-009
+-- ============================================================================
+CREATE TABLE incentivo_uts (
+    id_incentivo INT AUTO_INCREMENT PRIMARY KEY,
+    num_registro_icfes VARCHAR(50) NOT NULL UNIQUE,
+
+    -- Beneficio de Exoneración de Seminario IV
+    exonerado_seminario BOOLEAN DEFAULT FALSE,
+    nota_seminario_asignada DECIMAL(2,1) NULL,
+
+    -- Beneficio de Beca de Derechos de Grado
+    porcentaje_beca_derechos INT DEFAULT 0,
+
+    -- Estado de Graduación
+    puede_graduarse BOOLEAN DEFAULT TRUE,
+    motivo_restriccion VARCHAR(255) NULL,
+
+    -- Vigencia del incentivo (1 año después de la publicación)
+    vigencia_hasta DATE NULL,
+
+    -- Control
+    fecha_calculo TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    -- Relaciones
+    FOREIGN KEY (num_registro_icfes) REFERENCES estudiante(num_registro_icfes) ON DELETE CASCADE ON UPDATE CASCADE,
+
+    -- Validaciones
+    CONSTRAINT chk_nota_seminario CHECK (nota_seminario_asignada IS NULL OR (nota_seminario_asignada >= 0.0 AND nota_seminario_asignada <= 5.0)),
+    CONSTRAINT chk_porcentaje_beca CHECK (porcentaje_beca_derechos >= 0 AND porcentaje_beca_derechos <= 100)
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- INDICES PARA OPTIMIZAR CONSULTAS
+-- ============================================================================
+CREATE INDEX idx_usuario_correo ON usuario(correo_electronico);
+CREATE INDEX idx_usuario_rol ON usuario(rol);
+CREATE INDEX idx_estudiante_correo ON estudiante(correo_electronico);
+CREATE INDEX idx_estudiante_registro ON estudiante(num_registro_icfes);
+CREATE INDEX idx_resultado_puntaje ON resultado_saber_pro(puntaje_global);
+CREATE INDEX idx_incentivo_registro ON incentivo_uts(num_registro_icfes);
+
+-- ============================================================================
+-- DATOS INICIALES: CONFIGURACION DE INCENTIVOS (Acuerdo No. 01-009)
+-- ============================================================================
+INSERT INTO configuracion_incentivo (puntaje_minimo, puntaje_maximo, nota_asignada, porcentaje_beca_derechos, descripcion, activo) VALUES
+(180, 210, 4.5, 0, 'Nivel Básico - Exoneración con nota 4.5 sin beca', TRUE),
+(211, 240, 4.7, 50, 'Nivel Intermedio - Exoneración con nota 4.7 y 50% de beca', TRUE),
+(241, 300, 5.0, 100, 'Nivel Superior - Exoneración con nota 5.0 y 100% de beca', TRUE);
+
+-- ============================================================================
+-- DATOS INICIALES: USUARIOS ADMINISTRADORES
+-- ============================================================================
+-- Usuario Admin por defecto (password: admin123 - sin cifrado como solicitado)
+INSERT INTO usuario (correo_electronico, password, rol, activo) VALUES
+('admin@uts.edu.co', 'admin123', 'ADMIN', TRUE);
+
+-- ============================================================================
+-- DATOS DE PRUEBA: COORDINADORES
+-- ============================================================================
+INSERT INTO usuario (correo_electronico, password, rol, activo) VALUES
+('coordinador1@uts.edu.co', '12345678', 'COORDINADOR', TRUE),
+('coordinador2@uts.edu.co', '87654321', 'COORDINADOR', TRUE);
+
+-- ============================================================================
+-- DATOS DE PRUEBA: ESTUDIANTES
+-- ============================================================================
+-- Primero crear usuarios para estudiantes (password = número de documento)
+INSERT INTO usuario (correo_electronico, password, rol, activo) VALUES
+('juan.perez@correo.uts.edu.co', '1098765432', 'ESTUDIANTE', TRUE),
+('maria.garcia@correo.uts.edu.co', '1098765433', 'ESTUDIANTE', TRUE),
+('carlos.rodriguez@correo.uts.edu.co', '1098765434', 'ESTUDIANTE', TRUE),
+('ana.martinez@correo.uts.edu.co', '1098765435', 'ESTUDIANTE', TRUE),
+('luis.lopez@correo.uts.edu.co', '1098765436', 'ESTUDIANTE', TRUE);
+
+-- Luego crear los perfiles de estudiantes
+INSERT INTO estudiante (num_documento, tipo_documento, primer_apellido, segundo_apellido, primer_nombre, segundo_nombre, correo_electronico, num_telefono, num_registro_icfes, propuesta_tg_aprobada, programa_academico) VALUES
+('1098765432', 'CC', 'Perez', 'Gomez', 'Juan', 'Carlos', 'juan.perez@correo.uts.edu.co', '3201234567', 'REG2025001', TRUE, 'Ingeniería de Sistemas'),
+('1098765433', 'CC', 'Garcia', 'Lopez', 'Maria', 'Fernanda', 'maria.garcia@correo.uts.edu.co', '3201234568', 'REG2025002', TRUE, 'Ingeniería Electrónica'),
+('1098765434', 'CC', 'Rodriguez', 'Sanchez', 'Carlos', 'Andres', 'carlos.rodriguez@correo.uts.edu.co', '3201234569', 'REG2025003', TRUE, 'Ingeniería Industrial'),
+('1098765435', 'CC', 'Martinez', 'Diaz', 'Ana', 'Maria', 'ana.martinez@correo.uts.edu.co', '3201234570', 'REG2025004', FALSE, 'Tecnología en Desarrollo de Software'),
+('1098765436', 'CC', 'Lopez', 'Ruiz', 'Luis', 'Fernando', 'luis.lopez@correo.uts.edu.co', '3201234571', 'REG2025005', TRUE, 'Ingeniería Mecatrónica');
+
+-- ============================================================================
+-- DATOS DE PRUEBA: RESULTADOS SABER PRO
+-- ============================================================================
+-- Estudiante 1: Puntaje Superior (>241) - Debe obtener nota 5.0 y 100% beca
+INSERT INTO resultado_saber_pro (num_registro_icfes, puntaje_global, nivel_global,
+    puntaje_comunicacion_escrita, nivel_comunicacion_escrita,
+    puntaje_razonamiento_cuantitativo, nivel_razonamiento_cuantitativo,
+    puntaje_lectura_critica, nivel_lectura_critica,
+    puntaje_competencias_ciudadanas, nivel_competencias_ciudadanas,
+    puntaje_ingles, nivel_ingles, fecha_presentacion) VALUES
+('REG2025001', 255, 'Nivel 4', 245, 'Nivel 4', 260, 'Nivel 4', 250, 'Nivel 4', 255, 'Nivel 4', 240, 'B2', '2024-11-10');
+
+-- Estudiante 2: Puntaje Intermedio (211-240) - Debe obtener nota 4.7 y 50% beca
+INSERT INTO resultado_saber_pro (num_registro_icfes, puntaje_global, nivel_global,
+    puntaje_comunicacion_escrita, nivel_comunicacion_escrita,
+    puntaje_razonamiento_cuantitativo, nivel_razonamiento_cuantitativo,
+    puntaje_lectura_critica, nivel_lectura_critica,
+    puntaje_competencias_ciudadanas, nivel_competencias_ciudadanas,
+    puntaje_ingles, nivel_ingles, fecha_presentacion) VALUES
+('REG2025002', 225, 'Nivel 3', 220, 'Nivel 3', 230, 'Nivel 3', 225, 'Nivel 3', 220, 'Nivel 3', 210, 'B1', '2024-11-10');
+
+-- Estudiante 3: Puntaje Básico (180-210) - Debe obtener nota 4.5 y 0% beca
+INSERT INTO resultado_saber_pro (num_registro_icfes, puntaje_global, nivel_global,
+    puntaje_comunicacion_escrita, nivel_comunicacion_escrita,
+    puntaje_razonamiento_cuantitativo, nivel_razonamiento_cuantitativo,
+    puntaje_lectura_critica, nivel_lectura_critica,
+    puntaje_competencias_ciudadanas, nivel_competencias_ciudadanas,
+    puntaje_ingles, nivel_ingles, fecha_presentacion) VALUES
+('REG2025003', 195, 'Nivel 2', 190, 'Nivel 2', 200, 'Nivel 3', 195, 'Nivel 2', 185, 'Nivel 2', 180, 'B1', '2024-11-10');
+
+-- Estudiante 4: Puntaje Insuficiente (<80) - NO puede graduarse
+INSERT INTO resultado_saber_pro (num_registro_icfes, puntaje_global, nivel_global,
+    puntaje_comunicacion_escrita, nivel_comunicacion_escrita,
+    puntaje_razonamiento_cuantitativo, nivel_razonamiento_cuantitativo,
+    puntaje_lectura_critica, nivel_lectura_critica,
+    puntaje_competencias_ciudadanas, nivel_competencias_ciudadanas,
+    puntaje_ingles, nivel_ingles, fecha_presentacion) VALUES
+('REG2025004', 75, 'Nivel 1', 70, 'Nivel 1', 80, 'Nivel 1', 75, 'Nivel 1', 70, 'Nivel 1', 65, 'A1', '2024-11-10');
+
+-- Estudiante 5: Puntaje Medio (150) - Sin incentivos pero puede graduarse
+INSERT INTO resultado_saber_pro (num_registro_icfes, puntaje_global, nivel_global,
+    puntaje_comunicacion_escrita, nivel_comunicacion_escrita,
+    puntaje_razonamiento_cuantitativo, nivel_razonamiento_cuantitativo,
+    puntaje_lectura_critica, nivel_lectura_critica,
+    puntaje_competencias_ciudadanas, nivel_competencias_ciudadanas,
+    puntaje_ingles, nivel_ingles, fecha_presentacion) VALUES
+('REG2025005', 150, 'Nivel 2', 145, 'Nivel 2', 155, 'Nivel 2', 150, 'Nivel 2', 148, 'Nivel 2', 140, 'A2', '2024-11-10');
+
+-- ============================================================================
+-- DATOS DE PRUEBA: INCENTIVOS CALCULADOS AUTOMATICAMENTE
+-- ============================================================================
+-- Estudiante 1: Puntaje 255 (>241) - Nota 5.0, 100% beca, SÍ gradúa
+INSERT INTO incentivo_uts (num_registro_icfes, exonerado_seminario, nota_seminario_asignada, porcentaje_beca_derechos, puede_graduarse, vigencia_hasta) VALUES
+('REG2025001', TRUE, 5.0, 100, TRUE, DATE_ADD(CURDATE(), INTERVAL 1 YEAR));
+
+-- Estudiante 2: Puntaje 225 (211-240) - Nota 4.7, 50% beca, SÍ gradúa
+INSERT INTO incentivo_uts (num_registro_icfes, exonerado_seminario, nota_seminario_asignada, porcentaje_beca_derechos, puede_graduarse, vigencia_hasta) VALUES
+('REG2025002', TRUE, 4.7, 50, TRUE, DATE_ADD(CURDATE(), INTERVAL 1 YEAR));
+
+-- Estudiante 3: Puntaje 195 (180-210) - Nota 4.5, 0% beca, SÍ gradúa
+INSERT INTO incentivo_uts (num_registro_icfes, exonerado_seminario, nota_seminario_asignada, porcentaje_beca_derechos, puede_graduarse, vigencia_hasta) VALUES
+('REG2025003', TRUE, 4.5, 0, TRUE, DATE_ADD(CURDATE(), INTERVAL 1 YEAR));
+
+-- Estudiante 4: Puntaje 75 (<80) - NO gradúa
+INSERT INTO incentivo_uts (num_registro_icfes, exonerado_seminario, nota_seminario_asignada, porcentaje_beca_derechos, puede_graduarse, motivo_restriccion, vigencia_hasta) VALUES
+('REG2025004', FALSE, NULL, 0, FALSE, 'Puntaje global inferior a 80 puntos - No cumple requisito mínimo de graduación', NULL);
+
+-- Estudiante 5: Puntaje 150 - Sin incentivos pero SÍ gradúa
+INSERT INTO incentivo_uts (num_registro_icfes, exonerado_seminario, nota_seminario_asignada, porcentaje_beca_derechos, puede_graduarse, vigencia_hasta) VALUES
+('REG2025005', FALSE, NULL, 0, TRUE, NULL);
+
+-- ============================================================================
+-- VISTAS ÚTILES PARA CONSULTAS
+-- ============================================================================
+
+-- Vista: Listado completo de estudiantes con sus resultados e incentivos
+CREATE VIEW vista_estudiantes_completo AS
+SELECT
+    e.num_documento,
+    e.tipo_documento,
+    CONCAT(e.primer_nombre, ' ', IFNULL(e.segundo_nombre, ''), ' ', e.primer_apellido, ' ', IFNULL(e.segundo_apellido, '')) AS nombre_completo,
+    e.correo_electronico,
+    e.num_telefono,
+    e.num_registro_icfes,
+    e.programa_academico,
+    e.propuesta_tg_aprobada,
+    r.puntaje_global,
+    r.nivel_global,
+    r.puntaje_comunicacion_escrita,
+    r.puntaje_razonamiento_cuantitativo,
+    r.puntaje_lectura_critica,
+    r.puntaje_competencias_ciudadanas,
+    r.puntaje_ingles,
+    r.nivel_ingles,
+    r.fecha_presentacion,
+    i.exonerado_seminario,
+    i.nota_seminario_asignada,
+    i.porcentaje_beca_derechos,
+    i.puede_graduarse,
+    i.motivo_restriccion,
+    i.vigencia_hasta
+FROM estudiante e
+LEFT JOIN resultado_saber_pro r ON e.num_registro_icfes = r.num_registro_icfes
+LEFT JOIN incentivo_uts i ON e.num_registro_icfes = i.num_registro_icfes;
+
+-- Vista: Estadísticas generales
+CREATE VIEW vista_estadisticas_generales AS
+SELECT
+    COUNT(DISTINCT e.num_documento) AS total_estudiantes,
+    COUNT(DISTINCT r.id_resultado) AS total_con_resultados,
+    ROUND(AVG(r.puntaje_global), 2) AS promedio_puntaje_global,
+    MAX(r.puntaje_global) AS puntaje_maximo,
+    MIN(r.puntaje_global) AS puntaje_minimo,
+    SUM(CASE WHEN i.exonerado_seminario = TRUE THEN 1 ELSE 0 END) AS total_exonerados,
+    SUM(CASE WHEN i.porcentaje_beca_derechos = 100 THEN 1 ELSE 0 END) AS total_beca_100,
+    SUM(CASE WHEN i.porcentaje_beca_derechos = 50 THEN 1 ELSE 0 END) AS total_beca_50,
+    SUM(CASE WHEN i.puede_graduarse = FALSE THEN 1 ELSE 0 END) AS total_no_pueden_graduarse
+FROM estudiante e
+LEFT JOIN resultado_saber_pro r ON e.num_registro_icfes = r.num_registro_icfes
+LEFT JOIN incentivo_uts i ON e.num_registro_icfes = i.num_registro_icfes;
+
+-- Vista: Estudiantes con beneficios
+CREATE VIEW vista_estudiantes_beneficios AS
+SELECT
+    e.num_documento,
+    CONCAT(e.primer_nombre, ' ', e.primer_apellido) AS nombre_completo,
+    e.correo_electronico,
+    e.programa_academico,
+    r.puntaje_global,
+    i.nota_seminario_asignada,
+    i.porcentaje_beca_derechos,
+    CASE
+        WHEN i.porcentaje_beca_derechos = 100 THEN 'Beca Total'
+        WHEN i.porcentaje_beca_derechos = 50 THEN 'Media Beca'
+        ELSE 'Sin Beca'
+    END AS tipo_beca,
+    i.vigencia_hasta
+FROM estudiante e
+INNER JOIN resultado_saber_pro r ON e.num_registro_icfes = r.num_registro_icfes
+INNER JOIN incentivo_uts i ON e.num_registro_icfes = i.num_registro_icfes
+WHERE i.exonerado_seminario = TRUE OR i.porcentaje_beca_derechos > 0;
+
+-- ============================================================================
+-- PROCEDIMIENTO ALMACENADO: CALCULAR INCENTIVOS
+-- ============================================================================
+DELIMITER $$
+
+CREATE PROCEDURE sp_calcular_incentivo(IN p_num_registro_icfes VARCHAR(50))
+BEGIN
+    DECLARE v_puntaje_global INT;
+    DECLARE v_nota DECIMAL(2,1);
+    DECLARE v_beca INT;
+    DECLARE v_puede_graduarse BOOLEAN;
+    DECLARE v_motivo VARCHAR(255);
+
+    -- Obtener el puntaje global
+    SELECT puntaje_global INTO v_puntaje_global
+    FROM resultado_saber_pro
+    WHERE num_registro_icfes = p_num_registro_icfes;
+
+    -- Verificar requisito mínimo de graduación
+    IF v_puntaje_global < 80 THEN
+        SET v_puede_graduarse = FALSE;
+        SET v_motivo = 'Puntaje global inferior a 80 puntos - No cumple requisito mínimo de graduación';
+        SET v_nota = NULL;
+        SET v_beca = 0;
+    ELSE
+        SET v_puede_graduarse = TRUE;
+        SET v_motivo = NULL;
+
+        -- Aplicar lógica de incentivos según Acuerdo 01-009
+        IF v_puntaje_global >= 241 THEN
+            SET v_nota = 5.0;
+            SET v_beca = 100;
+        ELSEIF v_puntaje_global >= 211 THEN
+            SET v_nota = 4.7;
+            SET v_beca = 50;
+        ELSEIF v_puntaje_global >= 180 THEN
+            SET v_nota = 4.5;
+            SET v_beca = 0;
+        ELSE
+            SET v_nota = NULL;
+            SET v_beca = 0;
+        END IF;
+    END IF;
+
+    -- Insertar o actualizar el incentivo
+    INSERT INTO incentivo_uts (
+        num_registro_icfes,
+        exonerado_seminario,
+        nota_seminario_asignada,
+        porcentaje_beca_derechos,
+        puede_graduarse,
+        motivo_restriccion,
+        vigencia_hasta
+    ) VALUES (
+        p_num_registro_icfes,
+        v_nota IS NOT NULL,
+        v_nota,
+        v_beca,
+        v_puede_graduarse,
+        v_motivo,
+        IF(v_nota IS NOT NULL, DATE_ADD(CURDATE(), INTERVAL 1 YEAR), NULL)
+    )
+    ON DUPLICATE KEY UPDATE
+        exonerado_seminario = v_nota IS NOT NULL,
+        nota_seminario_asignada = v_nota,
+        porcentaje_beca_derechos = v_beca,
+        puede_graduarse = v_puede_graduarse,
+        motivo_restriccion = v_motivo,
+        vigencia_hasta = IF(v_nota IS NOT NULL, DATE_ADD(CURDATE(), INTERVAL 1 YEAR), NULL),
+        fecha_actualizacion = CURRENT_TIMESTAMP;
+
+END$$
+
+DELIMITER ;
+
+-- ============================================================================
+-- TRIGGER: CALCULAR INCENTIVOS AUTOMATICAMENTE AL INSERTAR RESULTADOS
+-- ============================================================================
+DELIMITER $$
+
+CREATE TRIGGER trg_calcular_incentivo_insert
+AFTER INSERT ON resultado_saber_pro
+FOR EACH ROW
+BEGIN
+    CALL sp_calcular_incentivo(NEW.num_registro_icfes);
+END$$
+
+CREATE TRIGGER trg_calcular_incentivo_update
+AFTER UPDATE ON resultado_saber_pro
+FOR EACH ROW
+BEGIN
+    CALL sp_calcular_incentivo(NEW.num_registro_icfes);
+END$$
+
+DELIMITER ;
+
+-- ============================================================================
+-- CONSULTAS DE VERIFICACION
+-- ============================================================================
+
+-- Verificar que todo se creó correctamente
+SELECT 'TABLAS CREADAS:' AS MENSAJE;
+SHOW TABLES;
+
+SELECT 'CONFIGURACION DE INCENTIVOS:' AS MENSAJE;
+SELECT * FROM configuracion_incentivo;
+
+SELECT 'USUARIOS CREADOS:' AS MENSAJE;
+SELECT id_usuario, correo_electronico, rol, activo FROM usuario;
+
+SELECT 'ESTUDIANTES REGISTRADOS:' AS MENSAJE;
+SELECT COUNT(*) AS total FROM estudiante;
+
+SELECT 'RESULTADOS CARGADOS:' AS MENSAJE;
+SELECT COUNT(*) AS total FROM resultado_saber_pro;
+
+SELECT 'INCENTIVOS CALCULADOS:' AS MENSAJE;
+SELECT COUNT(*) AS total FROM incentivo_uts;
+
+SELECT 'VISTA COMPLETA DE ESTUDIANTES:' AS MENSAJE;
+SELECT * FROM vista_estudiantes_completo;
+
+SELECT 'ESTADISTICAS GENERALES:' AS MENSAJE;
+SELECT * FROM vista_estadisticas_generales;
+
+SELECT 'ESTUDIANTES CON BENEFICIOS:' AS MENSAJE;
+SELECT * FROM vista_estudiantes_beneficios;
+
+-- ============================================================================
+-- FIN DEL SCRIPT
+-- ============================================================================

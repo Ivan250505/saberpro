@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /B /S \"C:\\trabajos spring framework\\sgsESP\\src\" 2)",
+      "Bash(nul)",
+      "Bash(mvn clean:*)",
+      "Bash(tasklist:*)",
+      "Bash(findstr:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(where:*)",
+      "Bash(dir \"C:\\trabajos spring framework\\sgsESP\")",
+      "Bash(mvnw.cmd spring-boot:run:*)",
+      "Bash(cmd.exe /c \"cd \"\"C:\\trabajos spring framework\\sgsESP\"\" && mvnw.cmd spring-boot:run\")",
+      "Bash(taskkill:*)",
+      "Bash(cmd /c \"taskkill /F /PID 31620 & taskkill /F /PID 79820\")",
+      "Bash(cmd /c \"taskkill /F /PID 31620 & taskkill /F /PID 79648\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

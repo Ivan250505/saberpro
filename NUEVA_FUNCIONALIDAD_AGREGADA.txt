@@ -1,0 +1,235 @@
+===============================================================================
+✨ NUEVA FUNCIONALIDAD: CARGA MASIVA DE ESTUDIANTES DESDE EXCEL
+===============================================================================
+
+🎉 AGREGADA EXITOSAMENTE AL SISTEMA SABER PRO UTS
+
+===============================================================================
+📋 RESUMEN DE LO QUE SE AGREGÓ
+===============================================================================
+
+✅ DEPENDENCIA AGREGADA:
+   - Apache POI 5.2.5 (para leer archivos Excel .xlsx)
+   - Agregada en pom.xml
+
+✅ SERVICIO NUEVO CREADO:
+   - CargaMasivaService.java
+   - Procesa archivos Excel
+   - Lee 9 columnas de datos de estudiantes
+   - Valida datos antes de crear estudiantes
+   - Retorna resumen detallado de la carga
+
+✅ ENDPOINT NUEVO EN COORDINADOR:
+   - POST /coordinador/estudiantes/carga-masiva
+   - Recibe archivo multipart/form-data
+   - Procesa el archivo y crea estudiantes
+   - Muestra resultado detallado
+
+✅ VISTA ACTUALIZADA:
+   - coordinador/estudiantes.html
+   - Botón "Carga Masiva desde Excel" (verde)
+   - Modal con instrucciones del formato
+   - Selector de archivo Excel
+
+✅ VISTA NUEVA CREADA:
+   - coordinador/resultado-carga-masiva.html
+   - Muestra estadísticas de la carga
+   - Detalle línea por línea
+   - Marca éxitos (✓) y errores (✗)
+
+✅ DOCUMENTACIÓN CREADA:
+   - CARGA_MASIVA_ESTUDIANTES.txt
+   - Formato detallado del Excel
+   - Ejemplos de uso
+   - Solución de problemas
+
+===============================================================================
+🎯 FORMATO DEL ARCHIVO EXCEL
+===============================================================================
+
+Columnas EN ORDEN (fila 1 = encabezado):
+
+1. Tipo de documento (CC, CE, TI, PAS)
+2. Número de documento
+3. Primer apellido
+4. Segundo apellido
+5. Primer nombre
+6. Segundo nombre
+7. Correo electrónico
+8. Número de teléfono
+9. Número de registro ICFES
+
+===============================================================================
+✨ CARACTERÍSTICAS DE LA FUNCIONALIDAD
+===============================================================================
+
+✅ Carga múltiples estudiantes a la vez
+✅ Crea automáticamente usuarios para cada estudiante
+✅ Usuario = correo, Password = número de documento
+✅ Valida datos antes de crear
+✅ Detecta duplicados (documento, correo, registro ICFES)
+✅ Muestra errores específicos por fila
+✅ Continúa procesando aunque haya errores
+✅ Resumen visual con estadísticas
+✅ Detalle completo de éxitos y errores
+
+===============================================================================
+🚀 CÓMO USAR
+===============================================================================
+
+1. Login como COORDINADOR
+   coordinador1@uts.edu.co / 12345678
+
+2. Ir a "Estudiantes"
+
+3. Click en "Carga Masiva desde Excel" (botón verde)
+
+4. Leer instrucciones del modal
+
+5. Seleccionar archivo .xlsx
+
+6. Click en "Cargar Estudiantes"
+
+7. Ver resultado con:
+   - Total procesados
+   - Exitosos
+   - Errores
+   - Detalle línea por línea
+
+===============================================================================
+📊 EJEMPLO DE EXCEL PARA PROBAR
+===============================================================================
+
+Puedes crear un Excel con estos datos de prueba:
+
+Fila 1 (Encabezado):
+Tipo Doc | Num Doc   | Primer Apell | Segundo Apell | Primer Nom | Segundo Nom | Correo                          | Teléfono   | Registro ICFES
+
+Fila 2:
+CC | 1098765437 | Ramírez | Torres | Pedro | José | pedro.ramirez@correo.uts.edu.co | 3157894561 | REG2025006
+
+Fila 3:
+CC | 1098765438 | Sánchez | López | Diana | Carolina | diana.sanchez@correo.uts.edu.co | 3209876543 | REG2025007
+
+Fila 4:
+CE | 2345678901 | González | | Miguel | Ángel | miguel.gonzalez@correo.uts.edu.co | 3112345678 | REG2025008
+
+===============================================================================
+⚙️ ARCHIVOS MODIFICADOS/CREADOS
+===============================================================================
+
+MODIFICADOS:
+✅ pom.xml (dependencia Apache POI)
+✅ CoordinadorController.java (endpoint carga masiva)
+✅ coordinador/estudiantes.html (botón y modal)
+
+NUEVOS:
+✅ CargaMasivaService.java (servicio completo)
+✅ coordinador/resultado-carga-masiva.html (vista resultado)
+✅ CARGA_MASIVA_ESTUDIANTES.txt (documentación)
+✅ NUEVA_FUNCIONALIDAD_AGREGADA.txt (este archivo)
+
+===============================================================================
+🎨 DISEÑO Y UX
+===============================================================================
+
+✅ Botón verde destacado con icono de Excel
+✅ Modal informativo con instrucciones claras
+✅ Vista de resultados con estadísticas visuales
+✅ Iconos de éxito (✓) y error (✗)
+✅ Tabla scrollable para muchos registros
+✅ Mensajes de error específicos y claros
+✅ Colores diferenciados (verde=éxito, rojo=error)
+
+===============================================================================
+🔒 VALIDACIONES IMPLEMENTADAS
+===============================================================================
+
+✅ Archivo no vacío
+✅ Formato Excel (.xlsx)
+✅ Campos obligatorios con valor:
+   - Número de documento
+   - Primer apellido
+   - Primer nombre
+   - Correo electrónico
+   - Número de registro ICFES
+✅ Tipo de documento válido (CC, CE, TI, PAS)
+✅ No duplicados de documento
+✅ No duplicados de correo
+✅ No duplicados de registro ICFES
+✅ Formato de correo válido
+
+===============================================================================
+💡 VENTAJAS DE ESTA FUNCIONALIDAD
+===============================================================================
+
+✅ AHORRO DE TIEMPO: Cargar 100 estudiantes en segundos vs horas
+✅ MENOS ERRORES: Validación automática de datos
+✅ AUDITORÍA: Registro detallado de qué se cargó y qué falló
+✅ REALISTA: Así trabajan los sistemas reales
+✅ PROFESIONAL: Muestra dominio de tecnologías (Apache POI)
+✅ COMPLETO: No solo carga, también valida y reporta
+
+===============================================================================
+🎓 TECNOLOGÍAS USADAS
+===============================================================================
+
+✅ Apache POI 5.2.5 - Lectura de archivos Excel
+✅ Spring Boot MultipartFile - Subida de archivos
+✅ JPA/Hibernate - Persistencia en base de datos
+✅ Thymeleaf - Vistas HTML dinámicas
+✅ Bootstrap 5 - Diseño responsive
+✅ Java 21 - Lógica de negocio
+
+===============================================================================
+📈 FLUJO COMPLETO
+===============================================================================
+
+1. Usuario sube archivo Excel
+   ↓
+2. Spring recibe MultipartFile
+   ↓
+3. Apache POI lee el archivo
+   ↓
+4. CargaMasivaService procesa fila por fila
+   ↓
+5. Para cada fila:
+   - Valida datos
+   - Crea Estudiante
+   - EstudianteService crea Usuario automático
+   - Guarda en BD
+   - Registra éxito/error
+   ↓
+6. Retorna ResultadoCarga con estadísticas
+   ↓
+7. Vista muestra resultado detallado
+
+===============================================================================
+🏆 PUNTOS A DESTACAR EN LA PRESENTACIÓN
+===============================================================================
+
+✅ Funcionalidad REALISTA - así trabajan sistemas reales
+✅ Carga MASIVA - 10, 50, 100+ estudiantes a la vez
+✅ Validación AUTOMÁTICA de datos
+✅ Reporte DETALLADO de errores
+✅ Creación AUTOMÁTICA de usuarios
+✅ Interface CLARA e INTUITIVA
+✅ Código LIMPIO y PROFESIONAL
+✅ Manejo de ERRORES robusto
+
+===============================================================================
+✅ LISTO PARA PROBAR Y DEMOSTRAR
+===============================================================================
+
+El sistema ahora tiene carga masiva COMPLETA y FUNCIONAL.
+
+Para probarlo:
+1. Crear archivo Excel con el formato
+2. Login como coordinador
+3. Ir a Estudiantes → Carga Masiva
+4. Subir archivo
+5. Ver resultados
+
+¡MUCHO MÁS PROFESIONAL Y REALISTA! 🚀
+
+===============================================================================

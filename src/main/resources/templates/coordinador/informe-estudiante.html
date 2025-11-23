@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe Individual - Sistema SABER PRO UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --color-primary: #a4c639;
+            --color-primary-dark: #8fb32a;
+            --color-secondary: #6d9e1f;
+            --color-accent: #c8d96f;
+            --color-light-green: #e8f5d0;
+            --color-dark: #2d5016;
+            --color-gray: #6c757d;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-danger: #dc3545;
+            --color-success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            background-image: url('/images/coor.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-light);
+        }
+
+        /* Header */
+        .top-header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .logo-section h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9);
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* User Section */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: var(--color-dark);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Back Button */
+        .btn-back {
+            background: var(--color-gray);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        .info-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-light);
+        }
+
+        .info-card-header h5 {
+            margin: 0;
+            color: var(--color-dark);
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+
+        .info-card-header i {
+            color: var(--color-primary);
+            font-size: 1.5rem;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            padding: 1rem;
+            background: var(--color-light-green);
+            border-radius: 8px;
+            border-left: 3px solid var(--color-primary);
+        }
+
+        .info-item strong {
+            color: var(--color-dark);
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .info-item span {
+            color: #333;
+            font-size: 1rem;
+        }
+
+        /* Puntaje Global Destacado */
+        .score-highlight {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .score-highlight h6 {
+            margin-bottom: 1rem;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .score-highlight .display-score {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .score-highlight .nivel-badge {
+            background: rgba(255,255,255,0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+
+        /* Tabla de Competencias */
+        .competencias-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .competencias-table thead {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+        }
+
+        .competencias-table th {
+            padding: 1rem;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .competencias-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .competencias-table tbody tr:hover {
+            background-color: var(--color-light-green);
+        }
+
+        .competencias-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .nivel-badge-table {
+            background: var(--color-light-green);
+            color: var(--color-dark);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Beneficios Cards */
+        .beneficio-item {
+            background: var(--color-light-green);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: 1rem;
+        }
+
+        .beneficio-item h6 {
+            color: var(--color-dark);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .badge-exonerado {
+            background: var(--color-success);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-beca-total {
+            background: linear-gradient(135deg, var(--color-success) 0%, #1e7e34 100%);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-media-beca {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-sin-beca {
+            background: var(--color-gray);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-no-aplica {
+            background: var(--color-gray);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Alert Styles */
+        .alert-custom {
+            border-radius: 8px;
+            border: none;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .alert-warning-custom {
+            background-color: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-danger-custom {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid var(--color-danger);
+        }
+
+        .alert-info-custom {
+            background-color: var(--color-light-green);
+            color: var(--color-dark);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .vigencia-info {
+            background: rgba(164, 198, 57, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            color: var(--color-dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-highlight .display-score {
+                font-size: 3rem;
+            }
+
+            .competencias-table {
+                font-size: 0.85rem;
+            }
+
+            .competencias-table th,
+            .competencias-table td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h3><i class="bi bi-mortarboard-fill"></i> UTS - SABER PRO</h3>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="/coordinador/dashboard" class="nav-link">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="/coordinador/estudiantes" class="nav-link active">
+                    <i class="bi bi-people"></i> Estudiantes
+                </a>
+                 <!--<a class="nav-link" href="/coordinador/resultados">
+                    <i class="bi bi-clipboard-data-fill"></i> Resultados
+                </a>-->
+                <a href="/coordinador/informes/general" class="nav-link">
+                    <i class="bi bi-bar-chart"></i> Informe General
+                </a>
+                <a href="/coordinador/informes/beneficios" class="nav-link">
+                    <i class="bi bi-gift"></i> Informe Beneficios
+                </a>
+            </nav>
+
+            <div class="user-section">
+                <div class="user-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Coordinador</span>
+                </div>
+                <a href="/logout" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="page-title bg-white rounded">
+            <i class="bi bi-person-badge"></i>
+            Informe Individual del Estudiante
+        </h2>
+
+        <a href="/coordinador/estudiantes" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Volver a Estudiantes
+        </a>
+
+        <a href="/coordinador/informes/general" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Volver a Informe General
+        </a>
+
+        <!-- Información Personal -->
+        <div class="info-card">
+            <div class="info-card-header">
+                <i class="bi bi-person-circle"></i>
+                <h5>Información Personal</h5>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong><i class="bi bi-person"></i> Nombre Completo</strong>
+                    <span th:text="${estudiante.nombreCompleto}">Juan Perez</span>
+                </div>
+                <div class="info-item">
+                    <strong><i class="bi bi-card-text"></i> Documento</strong>
+                    <span th:text="${estudiante.tipoDocumento + ' ' + estudiante.numDocumento}">CC 1098765432</span>
+                </div>
+                <div class="info-item">
+                    <strong><i class="bi bi-envelope"></i> Correo Electrónico</strong>
+                    <span th:text="${estudiante.correoElectronico}">juan@correo.uts.edu.co</span>
+                </div>
+                <div class="info-item">
+                    <strong><i class="bi bi-phone"></i> Teléfono</strong>
+                    <span th:text="${estudiante.numTelefono}">3201234567</span>
+                </div>
+                <div class="info-item">
+                    <strong><i class="bi bi-mortarboard"></i> Programa Académico</strong>
+                    <span th:text="${estudiante.programaAcademico}">Ingeniería de Sistemas</span>
+                </div>
+                <div class="info-item">
+                    <strong><i class="bi bi-bookmark-star"></i> Registro ICFES</strong>
+                    <span th:text="${estudiante.numRegistroIcfes}">REG2025001</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados SABER PRO -->
+        <div th:if="${resultado != null}">
+            <div class="info-card">
+                <div class="info-card-header">
+                    <i class="bi bi-file-text"></i>
+                    <h5>Resultados SABER PRO</h5>
+                </div>
+
+                <!-- Puntaje Global Destacado -->
+                <div class="score-highlight">
+                    <h6>Puntaje Global</h6>
+                    <div class="display-score" th:text="${resultado.puntajeGlobal}">255</div>
+                    <div class="nivel-badge" th:text="${resultado.nivelGlobal}">Nivel 4</div>
+                    <div style="margin-top: 1rem; opacity: 0.9;">
+                        <i class="bi bi-calendar-event"></i>
+                        Fecha de Presentación: 
+                        <strong th:text="${resultado.fechaPresentacion != null ? #temporals.format(resultado.fechaPresentacion, 'dd/MM/yyyy') : 'N/A'}">10/11/2024</strong>
+                    </div>
+                </div>
+
+                <!-- Tabla de Competencias -->
+                <h6 style="color: var(--color-dark); font-weight: 600; margin-bottom: 1rem;">
+                    <i class="bi bi-bar-chart-line"></i> Desglose por Competencias
+                </h6>
+                <table class="competencias-table">
+                    <thead>
+                        <tr>
+                            <th>Competencia</th>
+                            <th>Puntaje</th>
+                            <th>Nivel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><i class="bi bi-pencil-square me-2" style="color: var(--color-primary);"></i>Comunicación Escrita</td>
+                            <td><strong th:text="${resultado.puntajeComunicacionEscrita}">245</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelComunicacionEscrita}">Nivel 4</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-calculator me-2" style="color: var(--color-primary);"></i>Razonamiento Cuantitativo</td>
+                            <td><strong th:text="${resultado.puntajeRazonamientoCuantitativo}">260</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelRazonamientoCuantitativo}">Nivel 4</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-book me-2" style="color: var(--color-primary);"></i>Lectura Crítica</td>
+                            <td><strong th:text="${resultado.puntajeLecturaCritica}">250</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelLecturaCritica}">Nivel 4</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-people-fill me-2" style="color: var(--color-primary);"></i>Competencias Ciudadanas</td>
+                            <td><strong th:text="${resultado.puntajeCompetenciasCiudadanas}">255</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelCompetenciasCiudadanas}">Nivel 4</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-translate me-2" style="color: var(--color-primary);"></i>Inglés</td>
+                            
+                            <td><strong th:text="${resultado.puntajeIngles}">240</strong></td>
+                            
+                            <td th:with="puntaje=${resultado.puntajeIngles}">
+                                <span class="nivel-badge-table">
+                                    <span th:text="${
+                                        (puntaje &lt;= 300 and puntaje &gt;= 191) ? 'Nivel 4' : 
+                                        ((puntaje &lt;= 190 and puntaje &gt;= 156) ? 'Nivel 3' : 
+                                        ((puntaje &lt;= 155 and puntaje &gt;= 126) ? 'Nivel 2' : 
+                                        ((puntaje &lt;= 125 and puntaje &gt;= 0) ? 'Nivel 1' : 'Error')))
+                                    }">Nivel 4</span>
+                                    
+                                    <span th:text="' (' + ${resultado.nivelIngles} + ')'">(B2)</span>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr th:if="${resultado.puntajeFormulacionProyectos != null}">
+                            <td><i class="bi bi-lightbulb me-2" style="color: var(--color-primary);"></i>Formulación de Proyectos</td>
+                            <td><strong th:text="${resultado.puntajeFormulacionProyectos}">245</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelFormulacionProyectos}">Nivel 3</span></td>
+                        </tr>
+                        <tr th:if="${resultado.puntajePensamientoCientifico != null}">
+                            <td><i class="bi bi-flask me-2" style="color: var(--color-primary);"></i>Pensamiento Científico</td>
+                            <td><strong th:text="${resultado.puntajePensamientoCientifico}">250</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelPensamientoCientifico}">Nivel 4</span></td>
+                        </tr>
+                        <tr th:if="${resultado.puntajeDisenoSoftware != null}">
+                            <td><i class="bi bi-code-slash me-2" style="color: var(--color-primary);"></i>Diseño de Software</td>
+                            <td><strong th:text="${resultado.puntajeDisenoSoftware}">255</strong></td>
+                            <td><span class="nivel-badge-table" th:text="${resultado.nivelDisenoSoftware}">Nivel 4</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:if="${resultado == null}" class="alert-custom alert-warning-custom">
+            <i class="bi bi-exclamation-triangle"></i> <strong>Este estudiante aún no tiene resultados cargados.</strong>
+        </div>
+
+        <!-- Beneficios e Incentivos -->
+        <div th:if="${incentivo != null}" class="info-card">
+            <div class="info-card-header">
+                <i class="bi bi-gift"></i>
+                <h5>Beneficios e Incentivos</h5>
+            </div>
+
+            <div th:if="${incentivo.puedeGraduarse}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="beneficio-item">
+                            <h6><i class="bi bi-journal-check"></i> Exoneración de Seminario IV</h6>
+                            <div th:if="${incentivo.exoneradoSeminario}">
+                                <span class="badge-exonerado">
+                                    <i class="bi bi-check-circle"></i> EXONERADO
+                                </span>
+                                <p style="margin-top: 1rem; color: var(--color-dark);">
+                                    <strong>Nota asignada:</strong> 
+                                    <span style="font-size: 1.2rem; font-weight: 700;" th:text="${incentivo.notaSeminarioAsignada}">5.0</span>
+                                </p>
+                            </div>
+                            <div th:unless="${incentivo.exoneradoSeminario}">
+                                <span class="badge-no-aplica">No aplica</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="beneficio-item">
+                            <h6><i class="bi bi-cash-stack"></i> Beca de Derechos de Grado</h6>
+                            <div>
+                                <span th:if="${incentivo.porcentajeBecaDerechos == 100}" class="badge-beca-total">
+                                    <i class="bi bi-stars"></i> 100% - BECA TOTAL
+                                </span>
+                                <span th:if="${incentivo.porcentajeBecaDerechos == 50}" class="badge-media-beca">
+                                    <i class="bi bi-star-half"></i> 50% - MEDIA BECA
+                                </span>
+                                <span th:if="${incentivo.porcentajeBecaDerechos == 0}" class="badge-sin-beca">
+                                    Sin Beca
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${incentivo.vigenciaHasta != null}" class="vigencia-info">
+                    <i class="bi bi-calendar-check"></i> 
+                    <strong>Vigencia de beneficios hasta:</strong>
+                    <span style="font-weight: 600; font-size: 1.1rem;" th:text="${#temporals.format(incentivo.vigenciaHasta, 'dd/MM/yyyy')}">31/12/2025</span>
+                </div>
+            </div>
+
+            <div th:unless="${incentivo.puedeGraduarse}" class="alert-custom alert-danger-custom">
+                <h6><i class="bi bi-exclamation-triangle-fill"></i> ATENCIÓN - RESTRICCIÓN DE GRADUACIÓN</h6>
+                <p style="margin: 0;"><strong>El estudiante NO puede graduarse</strong></p>
+                <p style="margin-top: 0.5rem; margin-bottom: 0;" th:text="${incentivo.motivoRestriccion}">Puntaje insuficiente en las pruebas SABER PRO</p>
+            </div>
+        </div>
+
+        <div th:if="${incentivo == null}" class="alert-custom alert-info-custom">
+            <i class="bi bi-info-circle"></i> <strong>No hay incentivos calculados para este estudiante.</strong>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+*************************************************************
+* INFORME DEL PROYECTO: SISTEMA SABER PRO UTS (SPRING BOOT) *
+*************************************************************
+
+## 1. INTRODUCCIÓN Y OBJETIVOS
+
+El proyecto consiste en diseñar e implementar un sistema web utilizando Spring Boot y MySQL para gestionar, consultar y aplicar automáticamente los incentivos del Acuerdo No. 01-009 a los estudiantes de la UTS basados en los resultados de las Pruebas Saber Pro.
+
+---
+
+## 2. ROLES Y ACCESOS DEL SISTEMA
+
+| ROL | ACCIONES CLAVE | CREDENCIALES |
+|:---|:---|:---|
+| Administrador | Crear/Editar cuentas de Coordinación. Configurar los rangos de puntaje y beneficios (Acuerdo No. 01-009). | Definidas internamente. |
+| Coordinación | Carga Masiva (Alumnos y Resultados). CRUD de alumnos. Generación de Informes Detallados y de Beneficios. | Definidas por el Administrador. |
+| Estudiante | Consultar Resultados Individuales. Consultar Beneficios Obtenidos. | USUARIO: Correo Electrónico. CONTRASEÑA: Número de Documento. |
+
+---
+
+## 3. FLUJO DE TRABAJO Y HISTORIAS DE USUARIO (HU)
+
+El sistema opera en dos fases principales de carga masiva para la Coordinación.
+
+### A. FASE 1: PRE-REGISTRO (Carga Inicial de Estudiantes)
+
+**HU-COORD-101 (Carga Masiva de Alumnos):** La Coordinación carga un archivo con los 9 campos iniciales (Documento, Nombres, Apellidos, Correo, Teléfono, Número de Registro ICFES) para crear los perfiles y las cuentas de acceso de los estudiantes.
+
+### B. FASE 2: POST-APLICACIÓN (Carga de Resultados y Automatización)
+
+**HU-COORD-102 (Carga Masiva de Resultados):** La Coordinación carga el archivo completo de puntajes y niveles.
+
+**HU-COORD-103 (Cálculo Automático de Incentivos):** El sistema se activa automáticamente para aplicar la lógica de negocio.
+
+**HU-COORD-104 (Informe de Beneficios):** Generar listados de estudiantes con los incentivos aplicados.
+
+### C. CONSULTA DEL ESTUDIANTE
+
+**HU-EST-302/303:** El estudiante ingresa con Correo/Documento y consulta sus puntajes y el detalle de sus beneficios (exoneración y beca).
+
+---
+
+## 4. LÓGICA DE NEGOCIO Y AUTOMATIZACIÓN
+
+La automatización de incentivos se maneja en el **Service Layer** de Spring Boot.
+
+### A. REGLAS PARA SABER PRO (Acuerdo No. 01-009)
+
+El sistema compara el **Puntaje Global** (columna del Excel) con los siguientes umbrales:
+
+| PUNTAJE GLOBAL | EXONERACIÓN (SEMINARIO IV) | BECA DERECHOS GRADO |
+|:---|:---|:---|
+| 180 - 210 puntos | [cite_start]Nota de 4.5 [cite: 33] | 0% |
+| 211 - 240 puntos | [cite_start]Nota de 4.7 [cite: 34] | [cite_start]50% [cite: 35] |
+| Superior a 241 puntos | [cite_start]Nota de 5.0 [cite: 36] | [cite_start]100% [cite: 37] |
+
+### B. DISEÑO DE ENTIDADES (MODELOS JAVA / JPA)
+
+1.  **Estudiante.java**: Contiene la información personal y el `numRegistroIcfes`.
+2.  **ResultadoSaberPro.java**: Almacena todos los puntajes (`puntajeGlobal`, competencias, niveles). Se relaciona 1:1 con `Estudiante`.
+3.  **IncentivoUTS.java**: Contiene el resultado del cálculo (`notaAsignada`, `becaDerechosGrado`, `vigenciaHasta`). Generado automáticamente por el **`IncentivoService`**.
+
+### C. FLUJO DE CÁLCULO AUTOMÁTICO
+
+1.  **Carga de Resultados:** La `CoordinacionController` envía los datos al `DataLoadService`.
+2.  **Guardar Resultados:** El servicio guarda el `ResultadoSaberPro` (incluyendo el `puntajeGlobal`).
+3.  **Llamada al Servicio:** El `DataLoadService` inmediatamente llama al `IncentivoService`.
+4.  **Cálculo y Persistencia:** El `IncentivoService` aplica las reglas de la tabla anterior y guarda el nuevo registro en la entidad `IncentivoUTS`.
+
+---
+
+## 5. REQUISITO DE GRADUACIÓN
+
+[cite_start]El sistema debe validar que los estudiantes que obtengan un resultado **inferior a 80 puntos no podrán graduarse**[cite: 44]. Esta validación se integra en la consulta de perfil del Estudiante (HU-EST-304).
+
+*************************************************************
+* FIN DEL INFORME *
+*************************************************************
